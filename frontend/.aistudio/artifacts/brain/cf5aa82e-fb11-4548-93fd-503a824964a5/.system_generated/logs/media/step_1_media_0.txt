@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SheCares — Real-Time Care. Human Warmth. AI Precision.</title>
+<meta name="description" content="SheCares — bioluminescent clinical studio for women's healthcare. Live 3D care scene, 24/7 AI companion, instant video consultations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   0 · TOKENS
+   ============================================================ */
+:root{
+  --bg:#F6F9FC;
+  --bg-2:#EDF4FA;
+  --text:#0B1522;
+  --muted:#5B6B7F;
+  --primary:#FF4D79;
+  --primary-2:#FF7A9C;
+  --secondary:#14B8A6;
+  --secondary-2:#5EEAD4;
+  --glass:rgba(255,255,255,.55);
+  --glass-2:rgba(255,255,255,.84);
+  --edge:rgba(255,255,255,.92);
+  --edge-2:rgba(255,77,121,.16);
+  --shadow:0 22px 54px -30px rgba(11,21,34,.30), 0 2px 8px -5px rgba(11,21,34,.06);
+  --shadow-lg:0 44px 96px -44px rgba(11,21,34,.40);
+  --glow:rgba(255,77,121,.36);
+  --chip:rgba(255,255,255,.72);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme="dark"]{
+  --bg:#070B14;
+  --bg-2:#0B1220;
+  --text:#EAF1F8;
+  --muted:#8A9BB0;
+  --primary:#FF6B8E;
+  --primary-2:#FF4D79;
+  --secondary:#2DD4BF;
+  --secondary-2:#14B8A6;
+  --glass:rgba(255,255,255,.055);
+  --glass-2:rgba(255,255,255,.09);
+  --edge:rgba(255,255,255,.13);
+  --edge-2:rgba(255,107,142,.26);
+  --shadow:0 22px 54px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+  --shadow-lg:0 44px 96px -44px rgba(0,0,0,1), inset 0 1px 0 rgba(255,255,255,.1);
+  --glow:rgba(255,107,142,.46);
+  --chip:rgba(255,255,255,.08);
+}
+
+/* ============================================================
+   1 · BASE
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);
+  line-height:1.62;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  transition:background .55s var(--ease),color .55s var(--ease);
+}
+h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.025em;line-height:1.1}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+img{max-width:100%;display:block}
+::selection{background:var(--primary);color:#fff}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary-2),var(--primary));border-radius:99px;border:3px solid var(--bg)}
+
+/* ============================================================
+   2 · LOADER
+   ============================================================ */
+#loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  background:var(--bg);transition:opacity .7s var(--ease),visibility .7s}
+#loader.done{opacity:0;visibility:hidden}
+.ld-inner{display:grid;place-items:center;gap:20px}
+.ld-heart{width:64px;height:64px;color:var(--primary);animation:beat 1.15s infinite var(--ease)}
+.ld-heart svg{width:100%;height:100%;filter:drop-shadow(0 10px 26px var(--glow))}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}56%{transform:scale(1)}}
+.ld-ecg{width:200px;height:34px}
+.ld-ecg path{fill:none;stroke:var(--primary);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:300;stroke-dashoffset:300;animation:ldDraw 1.5s linear infinite}
+@keyframes ldDraw{to{stroke-dashoffset:-300}}
+.ld-inner p{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* ============================================================
+   3 · AMBIENT
+   ============================================================ */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambient::before,.ambient::after{content:'';position:absolute;border-radius:50%;filter:blur(110px);opacity:.42}
+.ambient::before{width:720px;height:720px;top:-280px;left:-200px;
+  background:radial-gradient(circle at 40% 40%,#FF7A9C,#FF4D79 70%);animation:drift 24s ease-in-out infinite}
+.ambient::after{width:640px;height:640px;bottom:-260px;right:-200px;
+  background:radial-gradient(circle at 50% 50%,#5EEAD4,#14B8A6 70%);opacity:.3;animation:drift 30s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(60px,-46px,0) scale(1.1)}}
+[data-theme="dark"] .ambient::before,[data-theme="dark"] .ambient::after{opacity:.22;filter:blur(140px)}
+
+/* ============================================================
+   4 · SCENE LAYER (fixed, full viewport)
+   ============================================================ */
+#sceneLayer{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  will-change:transform,opacity;
+  transform-origin:68% 45%;
+  transition:opacity .5s var(--ease);
+}
+#scene{width:100%;height:100%;display:block}
+#sceneLayer.docked{z-index:55}
+
+/* ============================================================
+   5 · UTILITIES
+   ============================================================ */
+.wrap{width:min(1260px,92vw);margin-inline:auto;position:relative}
+.section{padding:112px 0;position:relative;z-index:2}
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid var(--edge);border-radius:26px;box-shadow:var(--shadow);
+}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.7rem;font-weight:800;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--primary);
+  background:var(--chip);border:1px solid var(--edge-2);padding:8px 16px;border-radius:99px;
+  margin-bottom:20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);animation:blink 1.7s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.stitle{font-size:clamp(2rem,4.6vw,3.3rem);font-weight:800;margin-bottom:16px}
+.stitle em{font-style:normal;background:linear-gradient(120deg,var(--primary),var(--primary-2) 45%,var(--secondary));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.ssub{color:var(--muted);max-width:600px;font-size:1.02rem}
+
+/* reveal variants */
+.rev{opacity:0;transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rev.up{transform:translateY(42px)}
+.rev.left{transform:translate(-56px,26px)}
+.rev.right{transform:translate(56px,26px)}
+.rev.scale{transform:scale(.93)}
+.rev.in{opacity:1;transform:none}
+
+/* ============================================================
+   6 · BUTTONS
+   ============================================================ */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 30px;border-radius:99px;font-weight:700;font-size:.94rem;
+  font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;
+  overflow:hidden;isolation:isolate;white-space:nowrap;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .3s,color .3s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#E11D48);color:#fff;
+  box-shadow:0 16px 38px -16px var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn-primary:hover{box-shadow:0 26px 54px -16px var(--glow),inset 0 1px 0 rgba(255,255,255,.34)}
+.btn-ghost{background:var(--glass);border:1px solid var(--edge);color:var(--text);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:11px 22px;font-size:.83rem}
+.ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.5);
+  animation:rip .65s var(--ease) forwards;pointer-events:none;z-index:-1}
+.btn-ghost .ripple{background:rgba(255,77,121,.22)}
+@keyframes rip{to{transform:scale(3.4);opacity:0}}
+
+/* ============================================================
+   7 · NAV
+   ============================================================ */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1320px,94vw);z-index:70;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:10px 12px 10px 22px;border-radius:99px;
+  background:var(--glass);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:var(--shadow);transition:box-shadow .4s var(--ease),padding .4s var(--ease),background .4s}
+.nav.scrolled{box-shadow:var(--shadow-lg);padding-top:7px;padding-bottom:7px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Plus Jakarta Sans';font-weight:800;
+  font-size:1.15rem;letter-spacing:-.035em}
+.brand-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;
+  background:linear-gradient(135deg,var(--primary-2),var(--primary));box-shadow:0 10px 24px -10px var(--glow)}
+.brand-mark svg{width:19px;height:19px}
+.brand span{background:linear-gradient(120deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;align-items:center;gap:2px;list-style:none}
+.nav-links a{position:relative;padding:9px 14px;border-radius:99px;font-size:.87rem;font-weight:600;
+  color:var(--muted);transition:color .3s,background .3s}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--chip)}
+.nav-links a.active::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.nav-links a.ai{color:var(--primary);font-weight:800}
+.nav-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:var(--chip);border:1px solid var(--edge);color:var(--text);
+  transition:transform .35s var(--spring),border-color .3s,color .3s}
+.icon-btn:hover{transform:rotate(16deg) scale(1.07);border-color:var(--primary);color:var(--primary)}
+.icon-btn svg{width:18px;height:18px}
+.burger{display:none}
+.mobile-menu{position:fixed;top:0;right:0;height:100vh;width:min(340px,86vw);z-index:75;
+  background:var(--glass-2);-webkit-backdrop-filter:blur(32px);backdrop-filter:blur(32px);
+  border-left:1px solid var(--edge);padding:96px 26px 30px;
+  transform:translateX(106%);transition:transform .6s var(--ease);
+  display:flex;flex-direction:column;gap:6px;box-shadow:-30px 0 70px -30px rgba(0,0,0,.28)}
+.mobile-menu.open{transform:translateX(0)}
+.mobile-menu a{padding:14px 16px;border-radius:16px;font-weight:600;font-size:1rem;transition:background .3s}
+.mobile-menu a:hover{background:var(--chip)}
+.mobile-menu .btn{margin-top:16px;width:100%}
+.scrim{position:fixed;inset:0;background:rgba(7,11,20,.44);z-index:72;opacity:0;visibility:hidden;
+  transition:.4s;backdrop-filter:blur(4px)}
+.scrim.on{opacity:1;visibility:visible}
+
+/* ============================================================
+   8 · HERO
+   ============================================================ */
+.hero{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:132px 0 70px}
+.hero-scrim{position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse 62% 90% at 0% 50%,var(--bg) 0%,rgba(246,249,252,.72) 42%,transparent 74%)}
+[data-theme="dark"] .hero-scrim{background:radial-gradient(ellipse 62% 90% at 0% 50%,var(--bg) 0%,rgba(7,11,20,.78) 42%,transparent 74%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:36px;align-items:center}
+.live-badge{display:inline-flex;align-items:center;gap:9px;font-size:.76rem;font-weight:700;
+  padding:9px 16px;border-radius:99px;margin-bottom:24px;
+  background:var(--glass);border:1px solid var(--edge-2);color:var(--text);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+.live-badge i{width:8px;height:8px;border-radius:50%;background:#10B981;animation:pulseDot 1.6s infinite;flex:none}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}70%{box-shadow:0 0 0 9px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.live-badge b{color:var(--primary);font-family:'Plus Jakarta Sans';font-weight:800}
+.hero h1{font-size:clamp(2.4rem,5.2vw,4rem);font-weight:800;margin-bottom:22px;letter-spacing:-.04em}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--primary) 0%,var(--primary-2) 40%,var(--secondary) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.kw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.kw-i{display:inline-block;transform:translateY(115%);animation:kwUp .9s var(--ease) forwards;
+  animation-delay:calc(var(--i)*.065s + .4s)}
+@keyframes kwUp{to{transform:translateY(0)}}
+.hero .lead{font-size:1.05rem;color:var(--muted);max-width:510px;margin-bottom:32px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:13px;margin-bottom:44px}
+
+/* ticker */
+.ticker{display:flex;flex-wrap:wrap;gap:34px}
+.tk-item{display:flex;flex-direction:column;gap:2px}
+.tk-num{font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.62rem;letter-spacing:-.04em;
+  background:linear-gradient(120deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.tk-lbl{font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.05em}
+
+/* odometer */
+.odo{display:inline-flex;vertical-align:bottom;font-variant-numeric:tabular-nums;line-height:1}
+.odo .d{display:inline-block;height:1em;overflow:hidden;position:relative;width:.63em;text-align:center}
+.odo .d .s{display:block;transition:transform .85s var(--ease)}
+.odo .d .s span{display:block;height:1em;line-height:1em}
+.odo .suffix{display:inline-block;margin-left:.02em}
+
+/* ============================================================
+   9 · WAVE DIVIDER
+   ============================================================ */
+.wave-div{position:relative;z-index:2;width:100%;height:86px;overflow:hidden;opacity:.9;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.wave-div svg{display:block;width:100%;height:100%}
+.wave-div path{fill:none;stroke:url(#waveGrad);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================
+   10 · ABOUT
+   ============================================================ */
+.about-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:60px;align-items:center}
+.about-media{position:relative}
+.about-visual{border-radius:32px;overflow:hidden;aspect-ratio:4/5;position:relative;
+  box-shadow:var(--shadow-lg);background:linear-gradient(155deg,#FF7A9C,#FF4D79 45%,#14B8A6)}
+.about-visual::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 26% 22%,rgba(255,255,255,.55),transparent 48%),
+             radial-gradient(circle at 78% 82%,rgba(94,234,212,.55),transparent 54%),
+             linear-gradient(160deg,rgba(255,255,255,.3),transparent 44%);
+  mix-blend-mode:overlay}
+.about-visual-inner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:34px;color:#fff}
+.about-visual-inner .big{font-family:'Plus Jakarta Sans';font-size:3.6rem;font-weight:800;letter-spacing:-.05em;
+  text-shadow:0 10px 34px rgba(0,0,0,.3);line-height:1}
+.about-visual-inner .small{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;opacity:.95;font-weight:700;margin-top:8px}
+.about-float{position:absolute;bottom:-24px;right:-18px;padding:18px 22px;border-radius:22px;display:flex;align-items:center;gap:14px}
+.about-float .rm{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--secondary) 84%,var(--edge-2) 0);
+  display:grid;place-items:center;flex:none}
+.about-float .rm span{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;
+  font-size:.68rem;font-weight:800;color:var(--secondary)}
+.about-float b{display:block;font-size:.85rem;font-family:'Plus Jakarta Sans'}
+.about-float small{font-size:.71rem;color:var(--muted)}
+.timeline{margin-top:38px;position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,var(--primary),var(--secondary));opacity:.5}
+.tl-item{position:relative;padding-bottom:24px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:'';position:absolute;left:-24px;top:5px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:2.5px solid var(--primary);box-shadow:0 0 0 4px var(--glow)}
+.tl-year{font-size:.7rem;font-weight:800;letter-spacing:.15em;color:var(--primary);text-transform:uppercase}
+.tl-item h4{font-size:1rem;margin:3px 0 2px}
+.tl-item p{font-size:.85rem;color:var(--muted);line-height:1.58}
+
+/* ============================================================
+   11 · SERVICES BENTO
+   ============================================================ */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:52px}
+.b-card{position:relative;grid-column:span 2;padding:28px;border-radius:26px;overflow:hidden;cursor:pointer;
+  background:var(--glass);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  box-shadow:var(--shadow);transform-style:preserve-3d;
+  transition:transform .5s var(--spring),box-shadow .45s var(--ease),border-color .4s;
+  opacity:0;transform:translateY(44px)}
+.b-card.in{opacity:1;transform:none;transition:opacity .8s var(--ease),transform .8s var(--spring)}
+.b-card::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(255,77,121,.22),transparent 62%);
+  transition:opacity .35s var(--ease)}
+.b-card:hover::before{opacity:1}
+.b-card::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;
+  background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),var(--primary),transparent 62%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .35s var(--ease)}
+.b-card:hover::after{opacity:1}
+.b-card:hover{box-shadow:var(--shadow-lg)}
+.b-card.span3{grid-column:span 3}
+.b-ico{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;margin-bottom:18px;flex:none;
+  background:linear-gradient(135deg,rgba(255,122,156,.24),rgba(94,234,212,.2));
+  border:1px solid var(--edge-2);color:var(--primary);transition:transform .5s var(--spring)}
+.b-card:hover .b-ico{transform:translateZ(38px) scale(1.1) rotate(-7deg)}
+.b-ico svg{width:24px;height:24px}
+.b-ico.beat svg{animation:icoBeat 1.4s infinite var(--ease)}
+@keyframes icoBeat{0%,100%{transform:scale(1)}22%{transform:scale(1.22)}44%{transform:scale(1)}66%{transform:scale(1.12)}}
+.b-ico.spin svg{animation:icoSpin 5s linear infinite}
+@keyframes icoSpin{to{transform:rotate(360deg)}}
+.b-ico.pulse svg{animation:icoPulse 2s infinite var(--ease)}
+@keyframes icoPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.72}}
+.b-card h3{font-size:1.1rem;margin-bottom:9px;font-weight:700}
+.b-card p{font-size:.87rem;color:var(--muted);line-height:1.6}
+.b-body{max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .45s var(--ease),margin .45s var(--ease)}
+.b-card.open .b-body{max-height:400px;opacity:1;margin-top:16px}
+.b-faq{border-top:1px dashed var(--edge-2);padding-top:14px}
+.b-faq dt{font-size:.81rem;font-weight:700;margin-top:11px}
+.b-faq dd{font-size:.79rem;color:var(--muted);line-height:1.56;margin-top:2px}
+.b-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.b-price{font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.05rem;color:var(--primary)}
+.b-price small{font-weight:500;font-size:.71rem;color:var(--muted)}
+.b-toggle{font-size:.76rem;font-weight:700;color:var(--secondary);display:inline-flex;align-items:center;gap:5px}
+.b-toggle svg{width:14px;height:14px;transition:transform .4s var(--ease)}
+.b-card.open .b-toggle svg{transform:rotate(180deg)}
+
+/* ============================================================
+   12 · WELLNESS CHECK-IN
+   ============================================================ */
+.check-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:52px}
+.chk{padding:28px;border-radius:26px}
+.chk h3{font-size:1.02rem;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+.chk h3 svg{width:18px;height:18px;color:var(--primary)}
+.chk .hint{font-size:.77rem;color:var(--muted);margin-bottom:20px}
+.drop-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gdrop{width:34px;height:46px;border-radius:8px 8px 15px 15px;border:1.5px solid var(--edge-2);
+  background:var(--chip);position:relative;overflow:hidden;cursor:pointer;
+  transition:transform .35s var(--spring),border-color .3s}
+.gdrop:hover{transform:translateY(-5px) scale(1.05)}
+.gdrop::after{content:'';position:absolute;left:0;right:0;bottom:0;height:0;
+  background:linear-gradient(180deg,var(--secondary-2),var(--secondary));transition:height .5s var(--ease)}
+.gdrop.on::after{height:100%}
+.gdrop.on{border-color:var(--secondary)}
+.drops-count{font-size:.79rem;color:var(--muted);font-weight:600;margin-bottom:22px}
+.drops-count b{color:var(--secondary);font-family:'Plus Jakarta Sans'}
+.srow{margin-bottom:20px}
+.srow:last-child{margin-bottom:0}
+.srow label{display:flex;justify-content:space-between;font-size:.81rem;font-weight:600;margin-bottom:9px}
+.srow label b{color:var(--primary);font-family:'Plus Jakarta Sans'}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:99px;
+  background:linear-gradient(90deg,var(--primary) var(--pct,50%),var(--chip) var(--pct,50%));
+  outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:21px;height:21px;border-radius:50%;
+  background:var(--glass-2);border:3px solid var(--primary);cursor:grab;
+  box-shadow:0 6px 16px -5px var(--glow);transition:transform .28s var(--spring)}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.22);cursor:grabbing}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--glass-2);
+  border:3px solid var(--primary);cursor:grab}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.ring-box{text-align:center;padding:16px 8px 12px;border-radius:20px;background:var(--chip);border:1px solid var(--edge)}
+.ring-box svg{width:84px;height:84px;transform:rotate(-90deg);display:block;margin:0 auto}
+.rbg{fill:none;stroke:var(--edge-2);stroke-width:8}
+.rfg{fill:none;stroke:url(#ringGrad);stroke-width:8;stroke-linecap:round;
+  stroke-dasharray:263.9;stroke-dashoffset:263.9;transition:stroke-dashoffset .8s var(--ease)}
+.rval{font-family:'Plus Jakarta Sans';font-weight:800;font-size:.95rem;margin-top:-58px;position:relative}
+.rlbl{font-size:.69rem;color:var(--muted);margin-top:36px;font-weight:700;letter-spacing:.05em}
+
+/* ============================================================
+   13 · DOCTORS
+   ============================================================ */
+.tabs{position:relative;display:inline-flex;gap:4px;padding:6px;border-radius:99px;
+  background:var(--chip);border:1px solid var(--edge);flex-wrap:wrap}
+.tabs .pill{position:absolute;top:6px;bottom:6px;left:0;border-radius:99px;
+  background:linear-gradient(135deg,var(--primary),#E11D48);
+  box-shadow:0 12px 28px -14px var(--glow);
+  transition:transform .45s var(--spring),width .45s var(--spring);z-index:0}
+.tabs button{position:relative;z-index:1;padding:10px 20px;border-radius:99px;font-size:.82rem;
+  font-weight:700;color:var(--muted);transition:color .35s;white-space:nowrap}
+.tabs button.active{color:#fff}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:20px;margin-top:36px}
+.doc-card{padding:24px;border-radius:24px;background:var(--glass);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:var(--shadow);
+  transition:transform .5s var(--spring),box-shadow .45s var(--ease);
+  animation:cardIn .55s var(--ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.doc-card:hover{transform:translateY(-9px) scale(1.015);box-shadow:var(--shadow-lg)}
+.doc-top{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.doc-av{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;flex:none;
+  font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.02rem;color:#fff;
+  box-shadow:0 12px 26px -14px rgba(0,0,0,.4)}
+.doc-name{font-size:.99rem;font-weight:700;font-family:'Plus Jakarta Sans';letter-spacing:-.02em}
+.doc-spec{font-size:.77rem;color:var(--muted);font-weight:500}
+.avail{display:inline-flex;align-items:center;gap:6px;font-size:.67rem;font-weight:800;
+  color:#0F766E;background:rgba(45,212,191,.16);padding:4px 10px;border-radius:99px;margin-top:5px}
+[data-theme="dark"] .avail{color:#5EEAD4}
+.avail i{width:6px;height:6px;border-radius:50%;background:#10B981;animation:pulseDot 1.6s infinite}
+.avail.off{color:var(--muted);background:var(--chip)}
+.avail.off i{background:var(--muted);animation:none}
+.doc-stats{display:flex;gap:14px;font-size:.75rem;color:var(--muted);margin-bottom:16px;flex-wrap:wrap}
+.doc-stats span{display:flex;align-items:center;gap:5px}
+.doc-stats svg{width:13px;height:13px;color:var(--primary)}
+.doc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-top:15px;border-top:1px dashed var(--edge-2)}
+.doc-fee{font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.02rem}
+.doc-fee small{font-weight:500;font-size:.69rem;color:var(--muted)}
+
+/* ============================================================
+   14 · RIBBON
+   ============================================================ */
+.ribbon-wrap{position:relative;z-index:2;padding:70px 0;overflow:hidden}
+.ribbon{position:relative;transform:rotate(-2.2deg);margin:0 -8vw;width:116vw}
+.rib{display:flex;gap:18px;width:max-content;will-change:transform}
+.rib.rev{margin-top:18px}
+.rib-item{display:flex;align-items:center;gap:12px;padding:15px 24px;border-radius:99px;
+  background:var(--glass);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--shadow);
+  font-size:.85rem;font-weight:600;white-space:nowrap}
+.rib-item i{width:8px;height:8px;border-radius:50%;flex:none}
+.rib-item.quote{font-weight:500;color:var(--muted)}
+.rib-item .stars{color:#F59E0B;letter-spacing:2px;font-size:.78rem}
+
+/* ============================================================
+   15 · CONTACT
+   ============================================================ */
+.contact-grid{display:grid;grid-template-columns:1fr 1.08fr;gap:44px;align-items:start}
+.ci{display:flex;gap:14px;padding:18px 0;border-bottom:1px dashed var(--edge-2)}
+.ci:last-child{border-bottom:none}
+.ci-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,rgba(255,122,156,.22),rgba(94,234,212,.18));
+  border:1px solid var(--edge-2);color:var(--primary)}
+.ci-ico svg{width:19px;height:19px}
+.ci b{font-size:.87rem;font-family:'Plus Jakarta Sans';display:block}
+.ci span{font-size:.82rem;color:var(--muted)}
+.form-card{padding:32px;border-radius:28px;position:relative;overflow:hidden}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px}
+.field input,.field select,.field textarea{width:100%;padding:14px 16px;border-radius:14px;font-family:inherit;
+  font-size:.9rem;background:var(--chip);border:1px solid var(--edge);color:var(--text);outline:none;
+  transition:border-color .3s,border .3s,box-shadow .3s,background .3s}
+.field textarea{resize:vertical;min-height:110px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);
+  box-shadow:0 0 0 4px var(--glow);background:var(--glass-2)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-success{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;
+  background:var(--glass-2);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);
+  opacity:0;visibility:hidden;transition:.5s var(--ease);border-radius:28px}
+.form-success.on{opacity:1;visibility:visible}
+.check-circle{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px;
+  background:linear-gradient(135deg,var(--secondary-2),var(--secondary));
+  box-shadow:0 20px 44px -18px rgba(20,184,166,.75)}
+.check-circle svg{width:38px;height:38px;color:#fff;stroke-dasharray:60;stroke-dashoffset:60}
+.form-success.on .check-circle{animation:popIn .55s var(--spring)}
+.form-success.on .check-circle svg{animation:drawCheck .6s .15s var(--ease) forwards}
+@keyframes popIn{0%{transform:scale(0)}60%{transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes drawCheck{to{stroke-dashoffset:0}}
+
+/* ============================================================
+   16 · SOS + CHAT
+   ============================================================ */
+.sos-bar{position:fixed;left:22px;bottom:22px;z-index:62;display:flex;align-items:center;gap:10px;
+  padding:9px 10px 9px 16px;border-radius:99px;background:var(--glass-2);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--shadow-lg)}
+.sos-bar .lbl{font-size:.73rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.sos-btn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:99px;
+  background:linear-gradient(135deg,#EF4444,#B91C1C);color:#fff;font-weight:800;font-size:.77rem;
+  box-shadow:0 12px 28px -14px rgba(239,68,68,.9);animation:sosPulse 2.5s infinite;white-space:nowrap}
+@keyframes sosPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5),0 12px 28px -14px rgba(239,68,68,.9)}
+  70%{box-shadow:0 0 0 15px rgba(239,68,68,0),0 12px 28px -14px rgba(239,68,68,.9)}}
+.sos-btn svg{width:15px;height:15px}
+
+.drawer{position:fixed;left:0;bottom:0;width:min(420px,100vw);z-index:92;
+  transform:translateY(106%);transition:transform .65s var(--ease);
+  padding:26px;border-radius:0 28px 0 0;background:var(--glass-2);
+  -webkit-backdrop-filter:blur(34px);backdrop-filter:blur(34px);
+  border:1px solid var(--edge);border-left:none;border-bottom:none;
+  box-shadow:0 -34px 88px -34px rgba(0,0,0,.44);max-height:84vh;overflow-y:auto}
+.drawer.open{transform:translateY(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.drawer-head h3{font-size:1.08rem;color:var(--primary);display:flex;align-items:center;gap:9px}
+.drawer-head h3 svg{width:19px;height:19px}
+.drawer p.sub{font-size:.79rem;color:var(--muted);margin-bottom:18px}
+.helpline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;
+  border-radius:16px;background:var(--chip);border:1px solid var(--edge-2);margin-bottom:10px;
+  transition:transform .35s var(--spring),border-color .3s}
+.helpline:hover{transform:translateX(6px);border-color:var(--primary)}
+.helpline b{font-size:.85rem;display:block;font-family:'Plus Jakarta Sans'}
+.helpline small{font-size:.73rem;color:var(--muted)}
+.helpline .num{font-family:'Plus Jakarta Sans';font-weight:800;color:var(--primary);font-size:.88rem;white-space:nowrap}
+
+/* chat orb — CSS 3D orb */
+.chat-orb{position:fixed;right:22px;bottom:22px;z-index:96;width:66px;height:66px;border-radius:50%;
+  display:grid;place-items:center;color:#fff;isolation:isolate;
+  background:radial-gradient(circle at 32% 26%,#FFC2D1,#FF7A9C 26%,#FF4D79 58%,#9F1239 100%);
+  animation:orbPulse 2.9s infinite;transition:transform .4s var(--spring)}
+.chat-orb:hover{transform:scale(1.1) rotate(7deg)}
+.chat-orb svg{width:28px;height:28px;position:relative;z-index:2}
+.chat-orb::before{content:'';position:absolute;inset:5px;border-radius:50%;z-index:1;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.72),transparent 48%)}
+.chat-orb::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(255,77,121,.35);
+  animation:orbRing 2.9s infinite}
+@keyframes orbPulse{0%{box-shadow:0 0 0 0 rgba(255,77,121,.55),0 16px 38px -12px rgba(255,77,121,.75)}
+  70%{box-shadow:0 0 0 24px rgba(255,77,121,0),0 16px 38px -12px rgba(255,77,121,.75)}
+  100%{box-shadow:0 0 0 0 rgba(255,77,121,0),0 16px 38px -12px rgba(255,77,121,.75)}}
+@keyframes orbRing{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.45);opacity:0}}
+
+.chat-panel{position:fixed;right:22px;bottom:102px;z-index:97;width:min(430px,calc(100vw - 44px));
+  height:min(660px,calc(100vh - 150px));display:flex;flex-direction:column;border-radius:28px;overflow:hidden;
+  background:var(--glass-2);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);
+  border:1px solid var(--edge);box-shadow:0 44px 100px -38px rgba(0,0,0,.46);
+  opacity:0;visibility:hidden;transform:translateY(26px) scale(.94);transform-origin:bottom right;
+  transition:opacity .45s var(--ease),transform .5s var(--spring),visibility .45s}
+.chat-panel.open{opacity:1;visibility:visible;transform:none}
+.chat-panel.full{width:min(940px,94vw);height:min(88vh,900px);right:50%;bottom:50%;transform:translate(50%,50%) scale(1)}
+.chat-panel.full:not(.open){transform:translate(50%,50%) scale(.94)}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 18px;flex:none;
+  background:linear-gradient(135deg,rgba(255,122,156,.18),rgba(94,234,212,.14));
+  border-bottom:1px solid var(--edge)}
+.chat-head .orb-mini{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 32% 26%,#FFC2D1,#FF4D79 66%);
+  box-shadow:0 10px 24px -10px var(--glow)}
+.chat-head .orb-mini svg{width:18px;height:18px}
+.chat-head b{font-size:.91rem;font-family:'Plus Jakarta Sans';display:block}
+.chat-head small{font-size:.69rem;color:var(--secondary);font-weight:700;display:flex;align-items:center;gap:5px}
+.chat-head small i{width:6px;height:6px;border-radius:50%;background:var(--secondary);animation:pulseDot 1.6s infinite}
+.chat-head .sp{flex:1}
+.chat-head .icon-btn{width:34px;height:34px}
+.chat-head .icon-btn svg{width:15px;height:15px}
+.chat-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.msg{display:flex;gap:10px;max-width:90%;animation:msgIn .45s var(--ease) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+.msg.bot{align-self:flex-start}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:.68rem;font-weight:800;color:#fff}
+.msg.bot .msg-av{background:radial-gradient(circle at 32% 26%,#FFC2D1,#FF4D79 68%)}
+.msg.user .msg-av{background:linear-gradient(135deg,var(--secondary-2),var(--secondary))}
+.bubble{padding:12px 16px;border-radius:18px;font-size:.855rem;line-height:1.62;
+  background:var(--chip);border:1px solid var(--edge)}
+.msg.bot .bubble{border-bottom-left-radius:6px}
+.msg.user .bubble{background:linear-gradient(135deg,var(--primary),#E11D48);color:#fff;border-color:transparent;
+  border-bottom-right-radius:6px}
+.bubble ul{margin:8px 0 0 16px;display:grid;gap:5px}
+.bubble li{font-size:.82rem}
+.bubble b{font-weight:700}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--primary);vertical-align:-2px;
+  margin-left:2px;border-radius:1px;animation:blink .8s steps(1) infinite}
+.thinking{display:flex;gap:10px;align-items:center;padding:12px 16px}
+.thinking .aur{position:relative;width:56px;height:22px}
+.thinking .aur span{position:absolute;top:50%;left:0;width:18px;height:18px;border-radius:50%;
+  margin-top:-9px;filter:blur(7px);animation:aurWave 1.5s infinite ease-in-out}
+.thinking .aur span:nth-child(1){background:#FF4D79;animation-delay:0s}
+.thinking .aur span:nth-child(2){background:#14B8A6;animation-delay:.25s}
+.thinking .aur span:nth-child(3){background:#FFB86B;animation-delay:.5s}
+@keyframes aurWave{0%,100%{transform:translateX(0) scale(.7);opacity:.55}
+  50%{transform:translateX(28px) scale(1.15);opacity:1}}
+.thinking .dots{display:flex;gap:4px}
+.thinking .dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typing 1.3s infinite}
+.thinking .dots i:nth-child(2){animation-delay:.18s}
+.thinking .dots i:nth-child(3){animation-delay:.36s}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.42}30%{transform:translateY(-6px);opacity:1}}
+
+.emergency{margin:0 20px 12px;padding:14px 16px;border-radius:16px;display:none;
+  background:linear-gradient(135deg,rgba(239,68,68,.17),rgba(185,28,28,.11));
+  border:1px solid rgba(239,68,68,.42)}
+.emergency.on{display:block;animation:msgIn .4s var(--ease)}
+.emergency b{font-size:.79rem;color:#EF4444;display:flex;align-items:center;gap:7px;font-family:'Plus Jakarta Sans'}
+.emergency b svg{width:15px;height:15px}
+.emergency p{font-size:.75rem;color:var(--muted);margin-top:5px;line-height:1.5}
+
+.chips{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap;flex:none}
+.chip{padding:8px 14px;border-radius:99px;font-size:.75rem;font-weight:600;
+  background:var(--chip);border:1px solid var(--edge-2);color:var(--text);white-space:nowrap;
+  transition:transform .3s var(--spring),border-color .28s,color .28s,background .28s}
+.chip:hover{transform:translateY(-3px);border-color:var(--primary);color:var(--primary);background:var(--glass-2)}
+
+.handoff{margin:0 20px 14px;padding:12px;border-radius:16px;font-size:.79rem;font-weight:700;
+  background:linear-gradient(135deg,rgba(94,234,212,.2),rgba(20,184,166,.13));
+  border:1px solid rgba(20,184,166,.42);color:var(--secondary);
+  display:none;align-items:center;justify-content:center;gap:8px;
+  transition:transform .3s var(--spring),background .3s}
+.handoff.on{display:flex}
+.handoff:hover{transform:translateY(-2px);background:linear-gradient(135deg,rgba(94,234,212,.3),rgba(20,184,166,.2))}
+.handoff svg{width:16px;height:16px}
+
+.chat-foot{display:flex;align-items:center;gap:9px;padding:14px 16px;flex:none;
+  border-top:1px solid var(--edge);background:var(--glass)}
+.chat-foot input{flex:1;padding:12px 16px;border-radius:99px;font-family:inherit;font-size:.85rem;
+  background:var(--chip);border:1px solid var(--edge);color:var(--text);outline:none;
+  transition:border-color .3s,box-shadow .3s}
+.chat-foot input:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--glow)}
+.mic-btn,.send-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;
+  transition:transform .35s var(--spring),color .3s,border-color .3s,background .3s}
+.mic-btn{background:var(--chip);border:1px solid var(--edge);color:var(--muted)}
+.mic-btn:hover{color:var(--primary);border-color:var(--primary)}
+.mic-btn.rec{color:#fff;background:linear-gradient(135deg,#EF4444,#B91C1C);border-color:transparent;
+  animation:sosPulse 1.6s infinite}
+.mic-btn svg,.send-btn svg{width:17px;height:17px}
+.send-btn{color:#fff;background:linear-gradient(135deg,var(--primary),#E11D48);
+  box-shadow:0 12px 26px -14px var(--glow)}
+.send-btn:hover{transform:scale(1.1) rotate(12deg)}
+
+/* ============================================================
+   17 · BOOKING MODAL — glass curtain
+   ============================================================ */
+.modal-scrim{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
+  background:rgba(7,11,20,.5);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
+  opacity:0;visibility:hidden;transition:opacity .45s var(--ease),backdrop-filter .55s var(--ease),visibility .45s}
+.modal-scrim.open{opacity:1;visibility:visible;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.modal{width:min(580px,100%);max-height:88vh;overflow-y:auto;position:relative;padding:32px;border-radius:30px;
+  background:var(--glass-2);-webkit-backdrop-filter:blur(36px);backdrop-filter:blur(36px);
+  border:1px solid var(--edge);box-shadow:0 54px 120px -44px rgba(0,0,0,.6);
+  transform:translateY(34px) scale(.95);transition:transform .6s var(--spring)}
+.modal-scrim.open .modal{transform:none}
+.modal-close{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;display:grid;
+  place-items:center;background:var(--chip);border:1px solid var(--edge);color:var(--muted);transition:.3s}
+.modal-close:hover{color:var(--primary);border-color:var(--primary);transform:rotate(90deg)}
+.modal-close svg{width:16px;height:16px}
+.steps-head{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.step-dot{flex:1;height:5px;border-radius:99px;background:var(--chip);transition:background .5s var(--ease)}
+.step-dot.on{background:linear-gradient(90deg,var(--primary),var(--primary-2))}
+.modal h3{font-size:1.3rem;margin-bottom:6px}
+.modal .msub{font-size:.84rem;color:var(--muted);margin-bottom:22px}
+.pane{display:none;animation:msgIn .45s var(--ease)}
+.pane.on{display:block}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:9px;margin-bottom:18px}
+.slot{padding:12px 8px;border-radius:14px;text-align:center;font-size:.79rem;font-weight:700;
+  background:var(--chip);border:1px solid var(--edge);color:var(--text);
+  transition:transform .3s var(--spring),border-color .28s,background .28s,color .28s}
+.slot:hover{transform:translateY(-4px);border-color:var(--primary)}
+.slot.sel{background:linear-gradient(135deg,var(--primary),#E11D48);color:#fff;border-color:transparent;
+  box-shadow:0 12px 28px -14px var(--glow)}
+.slot small{display:block;font-weight:500;font-size:.66rem;opacity:.78;margin-top:2px}
+.slot .live{display:block;font-size:.6rem;color:#10B981;font-weight:800;margin-top:2px}
+.slot.sel .live{color:#fff}
+.summary{padding:16px;border-radius:16px;background:var(--chip);border:1px solid var(--edge-2);
+  font-size:.82rem;line-height:1.75;margin-bottom:18px}
+.summary b{font-family:'Plus Jakarta Sans'}
+.modal-actions{display:flex;gap:10px;margin-top:8px}
+.modal-actions .btn{flex:1}
+
+/* ============================================================
+   18 · FOOTER
+   ============================================================ */
+footer{position:relative;z-index:2;padding:70px 0 40px;border-top:1px solid var(--edge);margin-top:30px}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;margin-bottom:44px}
+.foot-grid h5{font-size:.76rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:16px;font-weight:800}
+.foot-grid a{display:block;font-size:.85rem;color:var(--muted);padding:6px 0;transition:color .3s,transform .3s}
+.foot-grid a:hover{color:var(--primary);transform:translateX(5px)}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding-top:26px;border-top:1px solid var(--edge);font-size:.77rem;color:var(--muted)}
+
+/* ============================================================
+   19 · RESPONSIVE
+   ============================================================ */
+@media (max-width:1080px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-copy{max-width:640px}
+  .about-grid,.contact-grid,.check-grid{grid-template-columns:1fr}
+  .b-card,.b-card.span3{grid-column:span 3}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .burger{display:grid}
+  .nav{padding:9px 10px 9px 18px}
+  .section{padding:74px 0}
+  .hero{padding:118px 0 60px;min-height:auto}
+  .hero-scrim{background:radial-gradient(ellipse 120% 70% at 50% 0%,var(--bg) 0%,rgba(246,249,252,.85) 46%,transparent 78%)}
+  [data-theme="dark"] .hero-scrim{background:radial-gradient(ellipse 120% 70% at 50% 0%,var(--bg) 0%,rgba(7,11,20,.88) 46%,transparent 78%)}
+  .b-card,.b-card.span3{grid-column:span 6}
+  .rings{grid-template-columns:repeat(3,1fr);gap:9px}
+  .ring-box svg{width:66px;height:66px}
+  .rval{margin-top:-46px;font-size:.85rem}
+  .rlbl{margin-top:28px;font-size:.63rem}
+  .sos-bar{left:12px;bottom:86px;padding:7px 8px 7px 12px}
+  .sos-bar .lbl{display:none}
+  .chat-orb{right:12px;bottom:12px;width:58px;height:58px}
+  .chat-orb svg{width:24px;height:24px}
+  .chat-panel{right:12px;bottom:80px;width:calc(100vw - 24px);height:calc(100vh - 110px)}
+  .chat-panel.full{width:100vw;height:100vh;right:0;bottom:0;border-radius:0;transform:translate(0,0) scale(1)}
+  .chat-panel.full:not(.open){transform:translate(0,0) scale(.96)}
+  .drawer{width:100vw;border-radius:24px 24px 0 0}
+  .field-row{grid-template-columns:1fr}
+  .about-float{right:0;bottom:-16px}
+  .ticker{gap:24px}
+  .ribbon{margin:0 -14vw;width:128vw}
+}
+@media (max-width:480px){
+  .modal{padding:24px 20px;border-radius:24px}
+  .foot-grid{grid-template-columns:1fr}
+  .tk-num{font-size:1.35rem}
+  .hero-cta{flex-direction:column;align-items:stretch}
+  .hero-cta .btn{width:100%}
+}
+
+/* ============================================================
+   20 · REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .kw-i{transform:none !important}
+  .rev,.b-card{opacity:1 !important;transform:none !important}
+  .chat-orb{animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOADER ================= -->
+<div id="loader">
+  <div class="ld-inner">
+    <div class="ld-heart">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.6-9.3-8.2C.6 9.4 2.2 5.6 5.7 5c2-.3 3.7.6 4.7 2.1 1-1.5 2.7-2.4 4.7-2.1 3.5.6 5.1 4.4 3 7.8C19 16.4 12 21 12 21z"/></svg>
+    </div>
+    <svg class="ld-ecg" viewBox="0 0 200 34"><path d="M0 17 H50 l6 -12 l8 24 l6 -16 l6 9 H200"/></svg>
+    <p>Initialising Care Studio</p>
+  </div>
+</div>
+
+<!-- ================= AMBIENT ================= -->
+<div class="ambient" aria-hidden="true"></div>
+
+<!-- ================= 3D SCENE LAYER ================= -->
+<div id="sceneLayer"><canvas id="scene"></canvas></div>
+
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav">
+  <a href="#home" class="brand">
+    <span class="brand-mark"><i data-lucide="heart-pulse"></i></span>
+    She<span>Cares</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#doctors">Doctors</a></li>
+    <li><a href="#checkin">Wellness</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#" class="ai" data-open-chat>Ask SheCares AI</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
+    <button class="btn btn-primary btn-sm magnetic" data-open-booking>Book Now</button>
+    <button class="icon-btn burger" id="burger" aria-label="Menu"><i data-lucide="menu"></i></button>
+  </div>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="mobile-menu" id="mobileMenu">
+  <a href="#home">Home</a>
+  <a href="#about">About</a>
+  <a href="#services">Services</a>
+  <a href="#doctors">Doctors</a>
+  <a href="#checkin">Wellness</a>
+  <a href="#contact">Contact</a>
+  <a href="#" data-open-chat style="color:var(--primary);font-weight:800">Ask SheCares AI</a>
+  <button class="btn btn-primary magnetic" data-open-booking>Book Now</button>
+</aside>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <div class="hero-scrim"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="live-badge"><i></i> <b><span class="odo" id="odoOnline"></span></b>&nbsp;Doctors Online Right Now</span>
+      <h1 class="kinetic">Real-Time Care. <em>Human Warmth.</em> AI Precision.</h1>
+      <p class="lead">SheCares blends a live 3D care studio with verified specialists and an always-on AI companion — so women get safe, warm, judgement-free healthcare in minutes, not weeks.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary magnetic" data-open-booking>
+          <i data-lucide="video"></i> Start Live Consultation
+        </button>
+        <button class="btn btn-ghost magnetic" data-open-chat>
+          <i data-lucide="sparkles"></i> Talk to SheCares AI
+        </button>
+      </div>
+      <div class="ticker">
+        <div class="tk-item">
+          <span class="tk-num"><span class="odo" id="odoDocs"></span></span>
+          <span class="tk-lbl">Doctors online</span>
+        </div>
+        <div class="tk-item">
+          <span class="tk-num"><span class="odo" id="odoHelped"></span></span>
+          <span class="tk-lbl">Helped today</span>
+        </div>
+        <div class="tk-item">
+          <span class="tk-num"><span class="odo" id="odoAI"></span>s</span>
+          <span class="tk-lbl">Avg AI response</span>
+        </div>
+      </div>
+    </div>
+    <div></div>
+  </div>
+</section>
+
+<!-- ================= LIVE WAVE DIVIDER ================= -->
+<div class="wave-div" aria-hidden="true">
+  <svg viewBox="0 0 1200 86" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="waveGrad" x1="0" x2="1">
+        <stop offset="0%" stop-color="#FF4D79"/>
+        <stop offset="50%" stop-color="#FF7A9C"/>
+        <stop offset="100%" stop-color="#14B8A6"/>
+      </linearGradient>
+    </defs>
+    <path id="liveWave" d="M0 43 L1200 43"/>
+  </svg>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<section class="section" id="about">
+  <div class="wrap about-grid">
+    <div class="about-media rev left">
+      <div class="about-visual">
+        <div class="about-visual-inner">
+          <div>
+            <div class="big">10+</div>
+            <div class="small">Years of Compassion</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-float glass">
+        <div class="rm"><span>98</span></div>
+        <div><b>Care Quality Index</b><small>Audited quarterly</small></div>
+      </div>
+    </div>
+    <div class="rev right">
+      <span class="eyebrow"><span class="dot"></span> Our Mission</span>
+      <h2 class="stitle">Healthcare that feels like <em>being heard.</em></h2>
+      <p class="ssub" style="margin-bottom:22px">SheCares was founded on a simple belief: women's health deserves warmth, privacy and clinical excellence — not waiting rooms and rushed appointments. Every specialist is licensed, every conversation confidential, every pathway designed around you.</p>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year">2016</div>
+          <h4>SheCares begins</h4>
+          <p>A collective of 12 gynecologists offering free community screening camps across 4 cities.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2020</div>
+          <h4>Telehealth at scale</h4>
+          <p>Secure video consultations reached 20,000 women when care was hardest to access.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2023</div>
+          <h4>Multi-specialty network</h4>
+          <p>Expanded into dermatology, mental wellness, nutrition and postnatal care with 300+ verified experts.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2026</div>
+          <h4>Real-time AI Companion</h4>
+          <p>An always-available companion that triages symptoms, answers questions and hands off to a doctor in one click.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="rev up" style="text-align:center;display:flex;flex-direction:column;align-items:center">
+      <span class="eyebrow"><span class="dot"></span> Services</span>
+      <h2 class="stitle">Care for every <em>chapter.</em></h2>
+      <p class="ssub" style="text-align:center">Hover a card — it morphs, glows and reveals plain-language answers.</p>
+    </div>
+    <div class="bento" id="bento"></div>
+  </div>
+</section>
+
+<!-- ================= WELLNESS CHECK-IN ================= -->
+<section class="section" id="checkin">
+  <div class="wrap">
+    <div class="rev up" style="text-align:center;display:flex;flex-direction:column;align-items:center">
+      <span class="eyebrow"><span class="dot"></span> Live Wellness Check-In</span>
+      <h2 class="stitle">Your body, <em>beautifully decoded.</em></h2>
+      <p class="ssub" style="text-align:center">Tap, slide, watch your score recalculate instantly.</p>
+    </div>
+    <div class="check-grid">
+      <div class="chk glass rev left">
+        <h3><i data-lucide="droplets"></i> Daily Hydration</h3>
+        <p class="hint">Tap a glass each time you drink water.</p>
+        <div class="drop-row" id="dropRow"></div>
+        <div class="drops-count"><b id="dropNum">0</b> of 8 glasses logged today</div>
+
+        <div class="srow">
+          <label>Mood <b id="moodVal">6</b>/10</label>
+          <input type="range" id="moodSlider" min="1" max="10" value="6">
+        </div>
+        <div class="srow">
+          <label>Energy <b id="energyVal">7</b>/10</label>
+          <input type="range" id="energySlider" min="1" max="10" value="7">
+        </div>
+      </div>
+
+      <div class="chk glass rev right">
+        <h3><i data-lucide="activity"></i> Wellness Score</h3>
+        <p class="hint">Live radial rings — recalculated on every tap.</p>
+        <div class="rings">
+          <div class="ring-box">
+            <svg viewBox="0 0 100 100">
+              <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF7A9C"/><stop offset="100%" stop-color="#FF4D79"/>
+              </linearGradient></defs>
+              <circle class="rbg" cx="50" cy="50" r="42"/>
+              <circle class="rfg" id="ringHydro" cx="50" cy="50" r="42"/>
+            </svg>
+            <div class="rval" id="ringHydroVal">0%</div>
+            <div class="rlbl">Hydration</div>
+          </div>
+          <div class="ring-box">
+            <svg viewBox="0 0 100 100">
+              <circle class="rbg" cx="50" cy="50" r="42"/>
+              <circle class="rfg" id="ringMood" cx="50" cy="50" r="42"/>
+            </svg>
+            <div class="rval" id="ringMoodVal">60%</div>
+            <div class="rlbl">Mood</div>
+          </div>
+          <div class="ring-box">
+            <svg viewBox="0 0 100 100">
+              <circle class="rbg" cx="50" cy="50" r="42"/>
+              <circle class="rfg" id="ringEnergy" cx="50" cy="50" r="42"/>
+            </svg>
+            <div class="rval" id="ringEnergyVal">70%</div>
+            <div class="rlbl">Energy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOCTORS ================= -->
+<section class="section" id="doctors">
+  <div class="wrap">
+    <div class="rev up" style="text-align:center;display:flex;flex-direction:column;align-items:center">
+      <span class="eyebrow"><span class="dot"></span> Specialists</span>
+      <h2 class="stitle">Meet your <em>care team.</em></h2>
+      <p class="ssub" style="text-align:center">All doctors verified, licensed and available for instant video consultation.</p>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:34px" class="rev up">
+      <div class="tabs" id="docTabs">
+        <span class="pill"></span>
+        <button class="active" data-filter="all">All</button>
+        <button data-filter="Gynecology">Gynecology</button>
+        <button data-filter="Dermatology">Dermatology</button>
+        <button data-filter="Mental Wellness">Mental Wellness</button>
+        <button data-filter="Nutrition">Nutrition</button>
+        <button data-filter="Postnatal">Postnatal</button>
+      </div>
+    </div>
+    <div class="doc-grid" id="docGrid"></div>
+  </div>
+</section>
+
+<!-- ================= KINETIC RIBBON ================= -->
+<section class="ribbon-wrap" aria-hidden="true">
+  <div class="ribbon">
+    <div class="rib" id="ribA"></div>
+  </div>
+  <div class="ribbon">
+    <div class="rib rev" id="ribB"></div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="section" id="contact">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="rev left">
+        <span class="eyebrow"><span class="dot"></span> Get in touch</span>
+        <h2 class="stitle">We're here, <em>always.</em></h2>
+        <p class="ssub" style="margin-bottom:26px">Questions about a service, a booking, or just need someone to talk to? A real human replies within 2 hours.</p>
+        <div class="ci">
+          <div class="ci-ico"><i data-lucide="phone"></i></div>
+          <div><b>24/7 Helpline</b><span>+1 (800) 555-CARE</span></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ico"><i data-lucide="mail"></i></div>
+          <div><b>Email Us</b><span>hello@shecares.health</span></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ico"><i data-lucide="map-pin"></i></div>
+          <div><b>Care Studio</b><span>221 Wellness Avenue, Suite 40</span></div>
+        </div>
+        <div class="ci">
+          <div class="ci-ico"><i data-lucide="clock"></i></div>
+          <div><b>Consultation Hours</b><span>Video 24/7 · In-clinic 9:00 – 20:00</span></div>
+        </div>
+      </div>
+
+      <div class="form-card glass rev right">
+        <form id="contactForm" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="cName">Full name</label>
+              <input id="cName" type="text" placeholder="Aisha Sharma" required>
+            </div>
+            <div class="field">
+              <label for="cPhone">Phone</label>
+              <input id="cPhone" type="tel" placeholder="+91 98765 43210" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cEmail">Email address</label>
+            <input id="cEmail" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="cService">What can we help with?</label>
+            <select id="cService">
+              <option>General consultation</option>
+              <option>Gynecology &amp; reproductive care</option>
+              <option>Dermatology &amp; skin wellness</option>
+              <option>Mental wellness &amp; therapy</option>
+              <option>Nutrition &amp; hormonal balance</option>
+              <option>Postnatal &amp; pediatric support</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cMsg">Message</label>
+            <textarea id="cMsg" placeholder="Tell us a little about what you need…"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary magnetic" style="width:100%">
+            <i data-lucide="send"></i> Send Request
+          </button>
+        </form>
+        <div class="form-success" id="formSuccess">
+          <div>
+            <div class="check-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3 style="font-size:1.18rem;margin-bottom:6px">Request received!</h3>
+            <p style="font-size:.85rem;color:var(--muted);max-width:300px">A SheCares care coordinator will reach out within 2 hours. Check your inbox for a confirmation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#home" class="brand" style="margin-bottom:14px">
+          <span class="brand-mark"><i data-lucide="heart-pulse"></i></span> She<span>Cares</span>
+        </a>
+        <p style="font-size:.83rem;color:var(--muted);max-width:300px;line-height:1.7">Real-time women's healthcare — compassionate specialists, intelligent tracking and an AI companion that never sleeps.</p>
+      </div>
+      <div>
+        <h5>Services</h5>
+        <a href="#services">Gynecology</a>
+        <a href="#services">Dermatology</a>
+        <a href="#services">Mental Wellness</a>
+        <a href="#services">Nutrition</a>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <a href="#about">About Us</a>
+        <a href="#doctors">Our Doctors</a>
+        <a href="#checkin">Wellness</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div>
+        <h5>Support</h5>
+        <a href="#" data-open-chat>Ask SheCares AI</a>
+        <a href="#" data-open-sos>Emergency SOS</a>
+        <a href="#contact">Help Center</a>
+        <a href="#doctors">Find a Doctor</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 SheCares Health. All rights reserved.</span>
+      <span>Privacy · Terms · Medical Disclaimer</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SOS ================= -->
+<div class="sos-bar">
+  <span class="lbl">Need urgent help?</span>
+  <button class="sos-btn" id="sosBtn" data-open-sos><i data-lucide="siren"></i> Emergency SOS</button>
+</div>
+
+<aside class="drawer" id="sosDrawer">
+  <div class="drawer-head">
+    <h3><i data-lucide="siren"></i> Emergency SOS</h3>
+    <button class="icon-btn" id="sosClose" aria-label="Close"><i data-lucide="x"></i></button>
+  </div>
+  <p class="sub">If this is a life-threatening emergency, call your local emergency number immediately.</p>
+  <a class="helpline" href="tel:112"><div><b>National Emergency</b><small>Police · Fire · Ambulance</small></div><span class="num">112</span></a>
+  <a class="helpline" href="tel:18005552273"><div><b>SheCares 24/7 Helpline</b><small>Talk to a care coordinator now</small></div><span class="num">1800 555 CARE</span></a>
+  <a class="helpline" href="tel:9152987821"><div><b>Mental Health Crisis Line</b><small>Confidential emotional support</small></div><span class="num">9152 987 821</span></a>
+  <a class="helpline" href="#"><div><b>Nearest SheCares Clinic</b><small>221 Wellness Avenue, Suite 40</small></div><span class="num">Map →</span></a>
+  <button class="btn btn-primary magnetic" style="width:100%;margin-top:14px" data-open-booking>
+    <i data-lucide="calendar-heart"></i> Book Urgent Consultation
+  </button>
+</aside>
+
+<!-- ================= CHAT ================= -->
+<button class="chat-orb" id="chatOrb" aria-label="Open SheCares AI"><i data-lucide="sparkles"></i></button>
+
+<section class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="orb-mini"><i data-lucide="sparkles"></i></div>
+    <div>
+      <b>SheCares AI</b>
+      <small><i></i> Online · Health Companion</small>
+    </div>
+    <div class="sp"></div>
+    <button class="icon-btn" id="chatExpand" aria-label="Expand"><i data-lucide="maximize-2"></i></button>
+    <button class="icon-btn" id="chatClose" aria-label="Close"><i data-lucide="x"></i></button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="emergency" id="emergencyBanner">
+    <b><i data-lucide="triangle-alert"></i> Urgent symptoms detected</b>
+    <p>What you described may need immediate medical attention. Please call your local emergency number or use the SOS bar. SheCares AI does not replace professional diagnosis.</p>
+  </div>
+  <button class="handoff" id="handoffBtn"><i data-lucide="stethoscope"></i> Send Summary to Doctor</button>
+  <div class="chips" id="chatChips">
+    <button class="chip">I feel stressed</button>
+    <button class="chip">Track my cycle</button>
+    <button class="chip">Skin care advice</button>
+    <button class="chip">Pregnancy nutrition</button>
+    <button class="chip">Book a gynecologist</button>
+  </div>
+  <div class="chat-foot">
+    <button class="mic-btn" id="micBtn" aria-label="Voice input"><i data-lucide="mic"></i></button>
+    <input type="text" id="chatInput" placeholder="Ask SheCares AI anything…" autocomplete="off">
+    <button class="send-btn" id="sendBtn" aria-label="Send"><i data-lucide="send"></i></button>
+  </div>
+</section>
+
+<!-- ================= BOOKING MODAL ================= -->
+<div class="modal-scrim" id="bookingModal">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close"><i data-lucide="x"></i></button>
+    <div class="steps-head">
+      <span class="step-dot on" data-dot="1"></span>
+      <span class="step-dot" data-dot="2"></span>
+      <span class="step-dot" data-dot="3"></span>
+    </div>
+
+    <div class="pane on" data-pane="1">
+      <h3>Choose specialist &amp; time</h3>
+      <p class="msub">Pick a doctor, then a live slot.</p>
+      <div class="slot-grid" id="docSlots"></div>
+      <div class="slot-grid" id="timeSlots"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary magnetic" id="toStep2">Continue <i data-lucide="arrow-right"></i></button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="2">
+      <h3>Attach a quick note</h3>
+      <p class="msub">Anything your doctor should know — or attach your AI chat summary.</p>
+      <div class="field">
+        <label for="bookNotes">Notes for the doctor</label>
+        <textarea id="bookNotes" placeholder="e.g. Persistent lower back pain for 3 days, mild fatigue…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost magnetic" id="backTo1"><i data-lucide="arrow-left"></i> Back</button>
+        <button class="btn btn-primary magnetic" id="toStep3">Review <i data-lucide="arrow-right"></i></button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="3">
+      <h3>Confirm your booking</h3>
+      <p class="msub">Please review the details below.</p>
+      <div class="summary" id="bookingSummary"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost magnetic" id="backTo2"><i data-lucide="arrow-left"></i> Back</button>
+        <button class="btn btn-primary magnetic" id="confirmBooking"><i data-lucide="check"></i> Confirm</button>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="4" style="text-align:center">
+      <div style="display:grid;place-items:center;padding:14px 0">
+        <div class="check-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 style="font-size:1.3rem;margin-bottom:8px">You're booked!</h3>
+        <p style="font-size:.86rem;color:var(--muted);max-width:340px">A confirmation has been sent with your video consultation link and pre-visit checklist.</p>
+        <button class="btn btn-primary magnetic" id="doneBooking" style="margin-top:22px">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LIBRARIES ================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   0 · HELPERS
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const lerp = (a, b, t) => a + (b - a) * t;
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IS_TOUCH = window.matchMedia('(hover: none)').matches;
+
+/* ============================================================
+   1 · LOADER
+   ============================================================ */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    $('#loader').classList.add('done');
+    setTimeout(() => { $('#loader').style.display = 'none'; }, 780);
+  }, 620);
+});
+
+/* ============================================================
+   2 · THEME
+   ============================================================ */
+const html = document.documentElement;
+const themeBtn = $('#themeToggle');
+const saved = localStorage.getItem('shecares-theme-v2');
+if (saved) html.setAttribute('data-theme', saved);
+
+themeBtn.addEventListener('click', () => {
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('shecares-theme-v2', next);
+  themeBtn.innerHTML = `<i data-lucide="${next === 'dark' ? 'sun' : 'moon'}"></i>`;
+  lucide.createIcons();
+});
+
+/* ============================================================
+   3 · NAV
+   ============================================================ */
+const nav = $('#nav');
+const sections = $$('section[id]');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 30);
+  const y = window.scrollY + 170;
+  let cur = 'home';
+  sections.forEach(s => { if (s.offsetTop <= y) cur = s.id; });
+  $$('#navLinks a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+  });
+}, { passive: true });
+
+const burger = $('#burger'), mobileMenu = $('#mobileMenu'), scrim = $('#scrim');
+const closeMenu = () => { mobileMenu.classList.remove('open'); scrim.classList.remove('on'); };
+burger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+  scrim.classList.toggle('on');
+});
+scrim.addEventListener('click', closeMenu);
+$$('#mobileMenu a').forEach(a => a.addEventListener('click', closeMenu));
+
+/* ============================================================
+   4 · MAGNETIC BUTTONS + RIPPLE
+   ============================================================ */
+$$('.magnetic').forEach(btn => {
+  if (REDUCED || IS_TOUCH) return;
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width / 2) / r.width;
+    const y = (e.clientY - r.top - r.height / 2) / r.height;
+    btn.style.transform = `translate(${x * 9}px, ${y * 9}px)`;
+  });
+  btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.btn');
+  if (!btn || REDUCED) return;
+  const r = btn.getBoundingClientRect();
+  const size = Math.max(r.width, r.height);
+  const rip = document.createElement('span');
+  rip.className = 'ripple';
+  rip.style.width = rip.style.height = size + 'px';
+  rip.style.left = (e.clientX - r.left - size / 2) + 'px';
+  rip.style.top = (e.clientY - r.top - size / 2) + 'px';
+  btn.appendChild(rip);
+  setTimeout(() => rip.remove(), 720);
+});
+
+/* ============================================================
+   5 · KINETIC HEADLINE
+   ============================================================ */
+$$('.kinetic').forEach(el => {
+  const raw = el.innerHTML;
+  const parts = raw.split(/(\s+)/);
+  let i = 0;
+  el.innerHTML = parts.map(p => {
+    if (!p.trim()) return ' ';
+    return `<span class="kw" style="--i:${i++}"><span class="kw-i">${p}</span></span>`;
+  }).join('');
+});
+
+/* ============================================================
+   6 · REVEAL OBSERVER
+   ============================================================ */
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      en.target.classList.add('in');
+      revObs.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.14, rootMargin: '0px 0px -70px 0px' });
+$$('.rev').forEach(el => revObs.observe(el));
+
+/* ============================================================
+   7 · ODOMETER
+   ============================================================ */
+class Odometer {
+  constructor(el, initial = 0) {
+    this.el = el;
+    this.el.classList.add('odo');
+    this._build(initial);
+    this._value = initial;
+  }
+  _build(value) {
+    const str = String(Math.round(value));
+    this.cols = [];
+    this.el.innerHTML = '';
+    for (const ch of str) {
+      const col = document.createElement('span');
+      col.className = 'd';
+      const strip = document.createElement('span');
+      strip.className = 's';
+      strip.innerHTML = '0123456789'.split('').map(n => `<span>${n}</span>`).join('');
+      strip.style.transform = `translateY(-${ch}em)`;
+      col.appendChild(strip);
+      this.el.appendChild(col);
+      this.cols.push({ strip, digit: +ch });
+    }
+  }
+  set(value) {
+    value = Math.round(value);
+    const str = String(value);
+    if (str.length !== this.cols.length) { this._build(value); this._value = value; return; }
+    str.split('').forEach((ch, i) => {
+      const c = this.cols[i];
+      if (c.digit !== +ch) {
+        c.digit = +ch;
+        c.strip.style.transform = `translateY(-${ch}em)`;
+      }
+    });
+    this._value = value;
+  }
+}
+
+const odoOnline = new Odometer($('#odoOnline'), 24);
+const odoDocs   = new Odometer($('#odoDocs'), 24);
+const odoHelped = new Odometer($('#odoHelped'), 1204);
+const odoAI     = new Odometer($('#odoAI'), 12);
+
+/* Live ticking */
+let onlineVal = 24, helpedVal = 1204, aiVal = 12;
+function tickCounters() {
+  onlineVal = clamp(onlineVal + (Math.random() > .5 ? 1 : -1), 21, 28);
+  helpedVal += Math.floor(Math.random() * 3) + 1;
+  aiVal = clamp(aiVal + (Math.random() > .5 ? 1 : -1), 10, 16);
+  odoOnline.set(onlineVal);
+  odoDocs.set(onlineVal);
+  odoHelped.set(helpedVal);
+  odoAI.set(aiVal);
+}
+if (!REDUCED) setInterval(tickCounters, 2200);
+
+/* ============================================================
+   8 · THREE.JS REAL-TIME HERO SCENE
+   ============================================================ */
+const SCENE = { root: null, ready: false };
+
+function initScene() {
+  const canvas = $('#scene');
+  const layer = $('#sceneLayer');
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    layer.style.display = 'none';
+    return;
+  }
+
+  const DPR = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2);
+  renderer.setPixelRatio(DPR);
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0.35, 7.6);
+  camera.lookAt(0, 0.1, 0);
+
+  /* ---------- LIGHTS ---------- */
+  scene.add(new THREE.AmbientLight(0xffe9f0, 0.95));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2233, 0.85));
+
+  const key = new THREE.DirectionalLight(0xffffff, 2.1);
+  key.position.set(4, 6, 6);
+  scene.add(key);
+
+  const rimRose = new THREE.PointLight(0xFF4D79, 32, 20);
+  rimRose.position.set(-4.2, 1.8, 2.6);
+  scene.add(rimRose);
+
+  const rimTeal = new THREE.PointLight(0x14B8A6, 26, 20);
+  rimTeal.position.set(4.6, -1.0, 3.2);
+  scene.add(rimTeal);
+
+  const fill = new THREE.PointLight(0xffffff, 10, 18);
+  fill.position.set(0, 3.4, 5);
+  scene.add(fill);
+
+  /* ---------- TEXTURES ---------- */
+  function glowTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(.35, 'rgba(255,255,255,.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function heartTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,77,121,.85)');
+    g.addColorStop(.45, 'rgba(255,150,130,.32)');
+    g.addColorStop(1, 'rgba(255,77,121,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    x.save(); x.translate(64, 58); x.scale(2.1, 2.1);
+    x.beginPath();
+    x.moveTo(0, 10);
+    x.bezierCurveTo(-14, -2, -10, -16, 0, -9);
+    x.bezierCurveTo(10, -16, 14, -2, 0, 10);
+    x.closePath();
+    x.fillStyle = 'rgba(255,238,230,.95)';
+    x.fill();
+    x.restore();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  const TEX_GLOW = glowTex();
+  const TEX_HEART = heartTex();
+
+  /* ---------- MATERIALS ---------- */
+  const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: .62, metalness: .05, ...opts });
+  const skin   = mat(0xF2CDB8, { roughness: .8 });
+  const coat   = mat(0xFDF8FA, { roughness: .58 });
+  const hairD  = mat(0x2B2230, { roughness: .74 });
+  const hairP  = mat(0x4A3540, { roughness: .76 });
+  const coral  = mat(0xFF4D79, { roughness: .58 });
+  const teal   = mat(0x14B8A6, { roughness: .55 });
+  const dark   = mat(0x3B3340, { roughness: .82 });
+
+  const root = new THREE.Group();
+  root.position.set(0, 0.35, 0);
+  scene.add(root);
+  SCENE.root = root;
+
+  /* ---------- FIGURE BUILDER ---------- */
+  function buildFigure({ coatMat, hairMat, flip }) {
+    const g = new THREE.Group();
+
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.43, 0.7, 12, 24), coatMat);
+    torso.position.y = 0.62;
+    g.add(torso);
+
+    const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 20), coatMat);
+    shoulders.position.y = 1.02;
+    shoulders.scale.set(1, .68, .86);
+    g.add(shoulders);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, .18, 16), skin);
+    neck.position.y = 1.24;
+    g.add(neck);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.31, 28, 24), skin);
+    head.position.y = 1.56;
+    head.scale.set(.94, 1.03, .94);
+    g.add(head);
+
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(.335, 26, 22, 0, Math.PI * 2, 0, Math.PI * .62), hairMat
+    );
+    hair.position.y = 1.6;
+    g.add(hair);
+
+    const bun = new THREE.Mesh(new THREE.SphereGeometry(.16, 18, 16), hairMat);
+    bun.position.set(flip ? -.2 : .2, 1.86, -.16);
+    bun.scale.set(1, .9, 1);
+    g.add(bun);
+
+    const eyeGeo = new THREE.SphereGeometry(.028, 10, 10);
+    const eyeMat = mat(0x2B2230, { roughness: .3 });
+    const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-.09, 1.57, .28);
+    const eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(.09, 1.57, .28);
+    g.add(eL, eR);
+
+    const armGeo = new THREE.CapsuleGeometry(.12, .52, 8, 14);
+    const armL = new THREE.Mesh(armGeo, coatMat);
+    armL.position.set(-.5, .82, .02); armL.rotation.z = .32;
+    const armR = new THREE.Mesh(armGeo, coatMat);
+    armR.position.set(.5, .82, .02); armR.rotation.z = -.32;
+    g.add(armL, armR);
+
+    const legGeo = new THREE.CapsuleGeometry(.14, .42, 8, 14);
+    const legL = new THREE.Mesh(legGeo, dark); legL.position.set(-.19, .13, 0);
+    const legR = new THREE.Mesh(legGeo, dark); legR.position.set(.19, .13, 0);
+    g.add(legL, legR);
+
+    g.rotation.y = flip ? .34 : -.34;
+    return { g, armL, armR, head };
+  }
+
+  /* ---------- DOCTOR ---------- */
+  const doctor = buildFigure({ coatMat: coat, hairMat: hairD, flip: false });
+  doctor.g.position.set(-1.28, 0, 0);
+  root.add(doctor.g);
+
+  // stethoscope
+  const steth = new THREE.Mesh(
+    new THREE.TorusGeometry(.19, .024, 10, 26, Math.PI * 1.35),
+    mat(0x14B8A6, { roughness: .38, metalness: .35 })
+  );
+  steth.position.set(-1.28, 1.02, .34);
+  steth.rotation.z = Math.PI * .82;
+  root.add(steth);
+
+  // glowing tablet
+  const tablet = new THREE.Mesh(
+    new THREE.BoxGeometry(.3, .38, .035),
+    mat(0xffffff, { roughness: .22, emissive: 0xFF4D79, emissiveIntensity: .28 })
+  );
+  tablet.position.set(-.78, .78, .42);
+  tablet.rotation.set(-.18, .32, .12);
+  root.add(tablet);
+
+  /* ---------- PATIENT ---------- */
+  const patient = buildFigure({ coatMat: coral, hairMat: hairP, flip: true });
+  patient.g.position.set(1.28, 0, 0);
+  root.add(patient.g);
+
+  // soft shawl
+  const shawl = new THREE.Mesh(new THREE.CapsuleGeometry(.46, .28, 10, 22), teal);
+  shawl.position.set(1.28, .42, 0);
+  shawl.scale.set(1.05, .7, .95);
+  root.add(shawl);
+
+  /* ---------- CARE POD ---------- */
+  const pod = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.1, 2.42, .16, 64),
+    mat(0xffffff, { roughness: .86, transparent: true, opacity: .5 })
+  );
+  pod.position.y = -.58;
+  root.add(pod);
+
+  const podGlow = new THREE.Mesh(
+    new THREE.RingGeometry(1.5, 2.2, 64),
+    new THREE.MeshBasicMaterial({ color: 0xFF4D79, transparent: true, opacity: .18, side: THREE.DoubleSide })
+  );
+  podGlow.rotation.x = -Math.PI / 2;
+  podGlow.position.y = -.49;
+  root.add(podGlow);
+
+  const podGlow2 = new THREE.Mesh(
+    new THREE.RingGeometry(2.3, 2.9, 64),
+    new THREE.MeshBasicMaterial({ color: 0x14B8A6, transparent: true, opacity: .12, side: THREE.DoubleSide })
+  );
+  podGlow2.rotation.x = -Math.PI / 2;
+  podGlow2.position.y = -.6;
+  root.add(podGlow2);
+
+  /* ---------- HOLOGRAPHIC ARC RINGS (shader) ---------- */
+  const arcMaterial = (color, speed, phase) => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: {
+      uTime: { value: phase },
+      uProgress: { value: .62 },
+      uColor: { value: new THREE.Color(color) },
+      uOpacity: { value: .9 },
+      uSpeed: { value: speed }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float uTime, uProgress, uOpacity, uSpeed;
+      uniform vec3 uColor;
+      void main(){
+        float a = fract(vUv.x + uTime * uSpeed);
+        float fill = 1.0 - smoothstep(uProgress - 0.09, uProgress, a);
+        float head = smoothstep(uProgress - 0.17, uProgress, a) * (1.0 - smoothstep(uProgress, uProgress + 0.055, a));
+        float alpha = 0.09 + fill * 0.42 + head * 0.95;
+        vec3 col = mix(uColor, vec3(1.0), head * 0.75);
+        gl_FragColor = vec4(col, alpha * uOpacity);
+      }
+    `
+  });
+
+  const arcRings = [];
+  const arcConfigs = [
+    { r: 2.45, color: 0xFF4D79, speed: .085, tilt: .3,  phase: 0 },
+    { r: 2.78, color: 0x14B8A6, speed: -.062, tilt: -.5, phase: 1.4 },
+    { r: 2.12, color: 0xFF7A9C, speed: .11, tilt: .74, phase: 2.8 },
+  ];
+  arcConfigs.forEach(cfg => {
+    const m = arcMaterial(cfg.color, cfg.speed, cfg.phase);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, .018, 8, 160), m);
+    ring.rotation.x = Math.PI / 2 + cfg.tilt;
+    ring.rotation.z = cfg.tilt * .55;
+    root.add(ring);
+    arcRings.push({ mesh: ring, mat: m });
+  });
+
+  /* ---------- FLOATING CARE PARTICLES ---------- */
+  const PCOUNT = IS_TOUCH ? 90 : 190;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(PCOUNT * 3);
+  const pPhase = new Float32Array(PCOUNT);
+  const pSpeed = new Float32Array(PCOUNT);
+  const pSway = new Float32Array(PCOUNT);
+  for (let i = 0; i < PCOUNT; i++) {
+    pPos[i * 3] = (Math.random() - .5) * 9;
+    pPos[i * 3 + 1] = -1.6 + Math.random() * 5.4;
+    pPos[i * 3 + 2] = (Math.random() - .5) * 5 - 1;
+    pPhase[i] = Math.random() * Math.PI * 2;
+    pSpeed[i] = .18 + Math.random() * .5;
+    pSway[i] = .25 + Math.random() * .6;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({
+    size: .085, map: TEX_GLOW, transparent: true, opacity: .75,
+    depthWrite: false, blending: THREE.AdditiveBlending, color: 0xFFB4C6, sizeAttenuation: true
+  });
+  const particles = new THREE.Points(pGeo, pMat);
+  root.add(particles);
+
+  /* ---------- ROSE-GOLD HEART ORBS ---------- */
+  const hearts = [];
+  const HEART_COUNT = IS_TOUCH ? 8 : 15;
+  for (let i = 0; i < HEART_COUNT; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: TEX_HEART, transparent: true, depthWrite: false,
+      blending: THREE.AdditiveBlending, opacity: .85
+    }));
+    const sc = .16 + Math.random() * .2;
+    s.scale.setScalar(sc);
+    s.position.set(
+      (Math.random() - .5) * 6.4,
+      -1.8 + Math.random() * 5.6,
+      (Math.random() - .5) * 3.4 - .4
+    );
+    s.userData = {
+      baseX: s.position.x, baseY: s.position.y,
+      speed: .16 + Math.random() * .34,
+      phase: Math.random() * Math.PI * 2,
+      sway: .22 + Math.random() * .5,
+      baseScale: sc
+    };
+    root.add(s);
+    hearts.push(s);
+  }
+
+  /* ---------- CAMERA / POINTER ---------- */
+  const pointer = { x: 0, y: 0 };
+  const smoothed = { x: 0, y: 0 };
+
+  if (!IS_TOUCH) {
+    window.addEventListener('pointermove', e => {
+      pointer.x = (e.clientX / window.innerWidth - .5) * 2;
+      pointer.y = (e.clientY / window.innerHeight - .5) * 2;
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => { pointer.x = 0; pointer.y = 0; });
+  }
+
+  /* ---------- LAYOUT / RESPONSIVE ---------- */
+  let aspect = window.innerWidth / window.innerHeight;
+
+  function applyLayout() {
+    aspect = window.innerWidth / window.innerHeight;
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+
+    // shift the care pod to the right on wide screens
+    const wide = aspect > 1.25;
+    root.position.x = wide ? 1.55 : 0;
+    const k = wide ? 1 : clamp(aspect / 1.3, .58, .95);
+    root.scale.setScalar(k);
+
+    // screen-space position of the figures (for scroll docking origin)
+    const visH = 2 * 7.6 * Math.tan(34 * Math.PI / 360);
+    const visW = visH * aspect;
+    SCENE.originX = window.innerWidth * (0.5 + root.position.x / visW);
+    SCENE.originY = window.innerHeight * (0.5 - root.position.y / visH);
+  }
+  applyLayout();
+  window.addEventListener('resize', applyLayout);
+
+  /* ---------- RENDER LOOP ---------- */
+  const clock = new THREE.Clock();
+  let frameCount = 0;
+  let docked = false;
+
+  function render() {
+    const t = clock.getElapsedTime();
+
+    // smooth pointer damping
+    smoothed.x = lerp(smoothed.x, pointer.x, 0.055);
+    smoothed.y = lerp(smoothed.y, pointer.y, 0.055);
+
+    // camera drift + parallax
+    camera.position.x = smoothed.x * 0.62;
+    camera.position.y = 0.35 + smoothed.y * 0.34;
+    camera.lookAt(0, 0.1, 0);
+
+    // gentle global rotation from cursor
+    root.rotation.y = smoothed.x * 0.14;
+    root.rotation.x = -smoothed.y * 0.07;
+
+    // figure breathing
+    doctor.g.position.y = Math.sin(t * 1.15) * .045;
+    patient.g.position.y = Math.sin(t * 1.15 + 1.1) * .045;
+    doctor.g.rotation.y = 0.34 + Math.sin(t * .8) * .06;
+    patient.g.rotation.y = -0.34 - Math.sin(t * .8 + .6) * .06;
+
+    // arm gestures
+    doctor.armR.rotation.z = -0.32 + Math.sin(t * 1.35) * .17;
+    doctor.armL.rotation.z = 0.32 - Math.sin(t * 1.1) * .09;
+    patient.armR.rotation.z = -0.32 + Math.sin(t * .95 + .7) * .12;
+    patient.armL.rotation.z = 0.32 - Math.sin(t * .95) * .10;
+
+    // head nods
+    doctor.head.rotation.z = Math.sin(t * .9) * .05;
+    patient.head.rotation.z = Math.sin(t * .9 + 1.5) * .06;
+
+    // tablet float
+    tablet.position.y = .78 + Math.sin(t * 1.7) * .05;
+    tablet.rotation.y = .32 + Math.sin(t * .6) * .12;
+
+    // stethoscope pulse
+    steth.position.y = 1.02 + Math.sin(t * 1.4) * .022;
+
+    // holo rings
+    arcRings.forEach((r, i) => {
+      r.mat.uniforms.uTime.value = t;
+      r.mat.uniforms.uProgress.value = .55 + Math.sin(t * .55 + i * 1.7) * .26;
+      r.mesh.rotation.z += (i % 2 ? -1 : 1) * .0018;
+    });
+
+    // particles drift upward + sway
+    const pos = particles.geometry.attributes.position;
+    for (let i = 0; i < PCOUNT; i++) {
+      let y = pos.array[i * 3 + 1] + pSpeed[i] * 0.0085;
+      if (y > 4.2) y = -1.9;
+      pos.array[i * 3 + 1] = y;
+      pos.array[i * 3] = pPos[i * 3] + Math.sin(t * 0.42 + pPhase[i]) * pSway[i] * .38;
+    }
+    pos.needsUpdate = true;
+
+    // heart orbs rise
+    hearts.forEach(h => {
+      const d = h.userData;
+      d.baseY += d.speed * 0.0085;
+      if (d.baseY > 4.4) d.baseY = -2.0;
+      h.position.y = d.baseY;
+      h.position.x = d.baseX + Math.sin(t * 0.7 + d.phase) * d.sway;
+      h.material.opacity = .45 + Math.sin(t * 1.4 + d.phase) * .34;
+      h.scale.setScalar(d.baseScale * (1 + Math.sin(t * 1.7 + d.phase) * .13));
+    });
+
+    // pulsing lights
+    rimRose.intensity = 28 + Math.sin(t * 1.3) * 9;
+    rimTeal.intensity = 22 + Math.sin(t * 1.1 + 1.4) * 8;
+    podGlow.material.opacity = .14 + Math.sin(t * 1.2) * .06;
+
+    renderer.render(scene, camera);
+    SCENE.ready = true;
+  }
+
+  let rafId = null;
+  function loop() {
+    rafId = requestAnimationFrame(loop);
+    if (document.hidden) return;
+    frameCount++;
+    // throttle when docked as the small companion
+    if (docked && frameCount % 2 !== 0) return;
+    render();
+  }
+
+  if (REDUCED) {
+    render();
+    window.addEventListener('resize', () => { applyLayout(); render(); });
+  } else {
+    loop();
+  }
+
+  // expose dock toggle
+  SCENE.setDocked = (v) => { docked = v; };
+}
+
+initScene();
+
+/* ============================================================
+   9 · SCROLL-SCRUBBED SCENE DOCKING
+   ============================================================ */
+const sceneLayer = $('#sceneLayer');
+let heroH = 0;
+
+function measureHero() {
+  const hero = $('#home');
+  heroH = hero ? hero.offsetHeight : window.innerHeight;
+}
+measureHero();
+window.addEventListener('resize', measureHero);
+
+let scrollT = 0;
+let currentT = 0;
+
+function updateDock() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const isMobile = vw < 860;
+
+  const raw = clamp(window.scrollY / Math.max(heroH * 0.78, 1), 0, 1);
+  // smooth
+  currentT = lerp(currentT, raw, 0.14);
+  const e = currentT * currentT * (3 - 2 * currentT); // smoothstep
+
+  if (isMobile) {
+    // on mobile simply fade the scene out as you scroll past the hero
+    sceneLayer.style.transform = 'none';
+    sceneLayer.style.opacity = String(clamp(1 - e * 1.25, 0, 1));
+    sceneLayer.classList.remove('docked');
+    SCENE.setDocked && SCENE.setDocked(false);
+    return;
+  }
+
+  const ox = SCENE.originX || vw * 0.68;
+  const oy = SCENE.originY || vh * 0.45;
+
+  const s = 1 - e * 0.70;                // 1 → 0.30
+  const targetX = 112;
+  const targetY = vh - 142;
+
+  const dx = (targetX - ox) * e;
+  const dy = (targetY - oy) * e;
+
+  sceneLayer.style.transformOrigin = `${ox}px ${oy}px`;
+  sceneLayer.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+  sceneLayer.style.opacity = String(lerp(1, .96, e));
+
+  const shouldDock = e > 0.55;
+  sceneLayer.classList.toggle('docked', shouldDock);
+  SCENE.setDocked && SCENE.setDocked(shouldDock);
+}
+
+function dockLoop() {
+  requestAnimationFrame(dockLoop);
+  updateDock();
+}
+if (REDUCED) {
+  window.addEventListener('scroll', updateDock, { passive: true });
+  window.addEventListener('resize', updateDock);
+  updateDock();
+} else {
+  dockLoop();
+}
+
+/* ============================================================
+   10 · LIVE WAVE DIVIDER (audio-reactive feel)
+   ============================================================ */
+const wavePath = $('#liveWave');
+let waveSpeed = 1;
+let waveTargetSpeed = 1;
+let wavePhase = 0;
+
+function boostWave(v) { waveTargetSpeed = v; }
+
+['#sosBtn', '#chatOrb'].forEach(sel => {
+  const el = $(sel);
+  if (!el) return;
+  el.addEventListener('mouseenter', () => boostWave(2.6));
+  el.addEventListener('mouseleave', () => boostWave(1));
+  el.addEventListener('touchstart', () => boostWave(2.6), { passive: true });
+  el.addEventListener('touchend', () => boostWave(1), { passive: true });
+});
+
+function drawWave() {
+  wavePhase += 0.016 * waveSpeed;
+  waveSpeed = lerp(waveSpeed, waveTargetSpeed, 0.06);
+
+  let d = 'M0 43';
+  for (let x = 0; x <= 1200; x += 12) {
+    const y = 43
+      + Math.sin(x * 0.014 + wavePhase) * 13 * Math.sin(x * 0.0035 + wavePhase * 0.4)
+      + Math.sin(x * 0.032 + wavePhase * 1.7) * 5;
+    d += ` L${x} ${y.toFixed(2)}`;
+  }
+  wavePath.setAttribute('d', d);
+}
+
+if (!REDUCED) {
+  let wf = 0;
+  (function waveLoop() {
+    requestAnimationFrame(waveLoop);
+    if (document.hidden) return;
+    wf++;
+    if (wf % 2 === 0) drawWave(); // ~30fps
+  })();
+} else {
+  drawWave();
+}
+
+/* ============================================================
+   11 · SERVICES BENTO
+   ============================================================ */
+const services = [
+  {
+    icon: 'flower-2', cls: 'beat', title: 'Gynecology & Reproductive Care',
+    desc: 'Complete care across every stage — from first periods and contraception to fertility, pregnancy and menopause.',
+    span: 3, price: '$35', note: '/ consult',
+    faq: [
+      ['Is the consultation confidential?', 'Absolutely. Every session is end-to-end encrypted and never shared without consent.'],
+      ['Can I get a prescription online?', 'Yes — verified doctors issue digital prescriptions valid at partner pharmacies.']
+    ]
+  },
+  {
+    icon: 'sparkles', cls: 'pulse', title: 'Dermatology & Skin Wellness',
+    desc: 'Acne, pigmentation, hair fall and hormonal skin changes — treated by specialists who understand women\'s skin.',
+    span: 3, price: '$30', note: '/ consult',
+    faq: [
+      ['Do you offer personalised routines?', 'Yes — every plan is built around your skin type, lifestyle and budget.'],
+      ['How soon will I see results?', 'Most clients notice visible change within 4–6 weeks of consistent care.']
+    ]
+  },
+  {
+    icon: 'brain', cls: 'pulse', title: 'Mental Wellness & Therapy',
+    desc: 'Licensed therapists for anxiety, postpartum depression, burnout and everyday overwhelm.',
+    span: 2, price: '$28', note: '/ session',
+    faq: [
+      ['How long is a session?', 'Standard sessions run 50 minutes with flexible evening slots.'],
+      ['Is it private?', 'Fully private and confidential, with the option to stay anonymous.']
+    ]
+  },
+  {
+    icon: 'salad', cls: 'spin', title: 'Nutrition & Hormonal Balance',
+    desc: 'Personalised plans for PCOS, thyroid, pregnancy and sustainable weight goals.',
+    span: 2, price: '$22', note: '/ consult',
+    faq: [
+      ['Do I get a meal plan?', 'Yes — a culturally-aware weekly plan tailored to your labs and preferences.'],
+      ['Is it sustainable?', 'We focus on long-term habits, never crash diets.']
+    ]
+  },
+  {
+    icon: 'baby', cls: 'beat', title: 'Postnatal & Pediatric Support',
+    desc: 'Gentle support for new mothers and growing children — feeding, sleep, recovery and development.',
+    span: 2, price: '$26', note: '/ consult',
+    faq: [
+      ['Can I ask about newborn feeding?', 'Yes — lactation consultants are available 24/7 for urgent questions.'],
+      ['Do partners join?', 'Partners are always welcome in postnatal sessions.']
+    ]
+  }
+];
+
+$('#bento').innerHTML = services.map((s, i) => `
+  <article class="b-card span${s.span}" style="transition-delay:${i * 70}ms" data-card>
+    <div class="b-ico ${s.cls}"><i data-lucide="${s.icon}"></i></div>
+    <h3>${s.title}</h3>
+    <p>${s.desc}</p>
+    <div class="b-body">
+      <dl class="b-faq">
+        ${s.faq.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}
+      </dl>
+      <div class="b-meta">
+        <div class="b-price">${s.price} <small>${s.note}</small></div>
+        <button class="btn btn-primary btn-sm magnetic" data-open-booking>Consult Now</button>
+      </div>
+    </div>
+    <div class="b-meta" style="margin-top:16px">
+      <span class="b-toggle">View details <i data-lucide="chevron-down"></i></span>
+    </div>
+  </article>
+`).join('');
+
+const bObserver = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); bObserver.unobserve(en.target); }
+  });
+}, { threshold: 0.12 });
+
+$$('[data-card]').forEach(card => {
+  bObserver.observe(card);
+
+  if (!IS_TOUCH) {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (x * 100) + '%');
+      card.style.setProperty('--my', (y * 100) + '%');
+      if (!REDUCED && window.innerWidth > 900) {
+        card.style.transform =
+          `perspective(900px) rotateX(${(0.5 - y) * 7}deg) rotateY(${(x - 0.5) * 9}deg) translateY(-8px) scale(1.015)`;
+      }
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+      card.style.setProperty('--mx', '50%');
+      card.style.setProperty('--my', '50%');
+    });
+  }
+
+  card.addEventListener('click', e => {
+    if (e.target.closest('button')) return;
+    card.classList.toggle('open');
+  });
+});
+
+/* ============================================================
+   12 · WELLNESS CHECK-IN
+   ============================================================ */
+const dropRow = $('#dropRow');
+dropRow.innerHTML = Array.from({ length: 8 }, () => `<div class="gdrop" data-drop></div>`).join('');
+
+const CIRC = 2 * Math.PI * 42;
+let glasses = 0;
+
+function updateHydro() {
+  const pct = Math.round((glasses / 8) * 100);
+  $('#ringHydro').style.strokeDashoffset = CIRC * (1 - pct / 100);
+  $('#ringHydroVal').textContent = pct + '%';
+  $('#dropNum').textContent = glasses;
+}
+
+$$('[data-drop]').forEach((drop, idx) => {
+  drop.addEventListener('click', () => {
+    const on = drop.classList.contains('on');
+    if (on) {
+      $$('[data-drop]').forEach((d, i) => { if (i >= idx) d.classList.remove('on'); });
+      glasses = idx;
+    } else {
+      $$('[data-drop]').forEach((d, i) => { if (i <= idx) d.classList.add('on'); });
+      glasses = idx + 1;
+    }
+    updateHydro();
+  });
+});
+
+const moodSlider = $('#moodSlider');
+const energySlider = $('#energySlider');
+
+function styleRange(el) {
+  const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+  el.style.setProperty('--pct', pct + '%');
+}
+
+function updateMood() {
+  const v = +moodSlider.value;
+  $('#moodVal').textContent = v;
+  $('#ringMood').style.strokeDashoffset = CIRC * (1 - v / 10);
+  $('#ringMoodVal').textContent = (v * 10) + '%';
+  styleRange(moodSlider);
+}
+
+function updateEnergy() {
+  const v = +energySlider.value;
+  $('#energyVal').textContent = v;
+  $('#ringEnergy').style.strokeDashoffset = CIRC * (1 - v / 10);
+  $('#ringEnergyVal').textContent = (v * 10) + '%';
+  styleRange(energySlider);
+}
+
+moodSlider.addEventListener('input', updateMood);
+energySlider.addEventListener('input', updateEnergy);
+
+updateHydro();
+updateMood();
+updateEnergy();
+
+/* ============================================================
+   13 · PILL TABS
+   ============================================================ */
+function initPillTabs(wrap, onChange) {
+  const buttons = $$('button', wrap);
+  const pill = $('.pill', wrap);
+
+  function movePill(btn) {
+    pill.style.width = btn.offsetWidth + 'px';
+    pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      movePill(btn);
+      onChange(btn.dataset.filter);
+    });
+  });
+
+  requestAnimationFrame(() => {
+    const active = buttons.find(b => b.classList.contains('active')) || buttons[0];
+    movePill(active);
+  });
+  window.addEventListener('resize', () => {
+    const active = buttons.find(b => b.classList.contains('active')) || buttons[0];
+    movePill(active);
+  });
+}
+
+/* ============================================================
+   14 · DOCTORS
+   ============================================================ */
+const doctors = [
+  { name: 'Dr. Ananya Rao',   spec: 'Gynecology',      ini: 'AR', color: 'linear-gradient(135deg,#FF7A9C,#E11D48)', rating: 4.9, rev: 412, lang: 'English, Hindi',     fee: 35, avail: true,  exp: 12 },
+  { name: 'Dr. Meera Kapoor', spec: 'Dermatology',     ini: 'MK', color: 'linear-gradient(135deg,#5EEAD4,#0D9488)', rating: 4.8, rev: 318, lang: 'English, Marathi',   fee: 30, avail: true,  exp: 9 },
+  { name: 'Dr. Sarah Lin',    spec: 'Mental Wellness', ini: 'SL', color: 'linear-gradient(135deg,#C4B5FD,#7C3AED)', rating: 4.9, rev: 507, lang: 'English, Mandarin',  fee: 28, avail: true,  exp: 14 },
+  { name: 'Dr. Priya Nair',   spec: 'Nutrition',       ini: 'PN', color: 'linear-gradient(135deg,#FCD34D,#D97706)', rating: 4.7, rev: 226, lang: 'English, Malayalam', fee: 22, avail: false, exp: 8 },
+  { name: 'Dr. Hana Yusuf',   spec: 'Postnatal',       ini: 'HY', color: 'linear-gradient(135deg,#93C5FD,#2563EB)', rating: 4.9, rev: 389, lang: 'English, Arabic',    fee: 26, avail: true,  exp: 11 },
+  { name: 'Dr. Kavita Menon', spec: 'Gynecology',      ini: 'KM', color: 'linear-gradient(135deg,#F9A8D4,#BE185D)', rating: 4.8, rev: 274, lang: 'English, Tamil',     fee: 38, avail: true,  exp: 15 },
+  { name: 'Dr. Leila Farah',  spec: 'Dermatology',     ini: 'LF', color: 'linear-gradient(135deg,#6EE7B7,#059669)', rating: 4.6, rev: 163, lang: 'English, French',    fee: 32, avail: false, exp: 7 },
+  { name: 'Dr. Rina Das',     spec: 'Mental Wellness', ini: 'RD', color: 'linear-gradient(135deg,#A5B4FC,#4338CA)', rating: 4.9, rev: 441, lang: 'English, Bengali',   fee: 30, avail: true,  exp: 13 },
+  { name: 'Dr. Noor Sheikh',  spec: 'Nutrition',       ini: 'NS', color: 'linear-gradient(135deg,#FDBA74,#EA580C)', rating: 4.7, rev: 198, lang: 'English, Urdu',      fee: 24, avail: true,  exp: 6 }
+];
+
+const docGrid = $('#docGrid');
+
+function renderDoctors(filter = 'all') {
+  const list = filter === 'all' ? doctors : doctors.filter(d => d.spec === filter);
+  docGrid.innerHTML = list.map((d, i) => `
+    <article class="doc-card" style="animation-delay:${i * 55}ms">
+      <div class="doc-top">
+        <div class="doc-av" style="background:${d.color}">${d.ini}</div>
+        <div>
+          <div class="doc-name">${d.name}</div>
+          <div class="doc-spec">${d.spec} · ${d.exp} yrs</div>
+          ${d.avail
+            ? '<div class="avail"><i></i> Available Now</div>'
+            : '<div class="avail off"><i></i> Next slot tomorrow</div>'}
+        </div>
+      </div>
+      <div class="doc-stats">
+        <span><i data-lucide="star"></i> ${d.rating} (${d.rev})</span>
+        <span><i data-lucide="languages"></i> ${d.lang}</span>
+      </div>
+      <div class="doc-foot">
+        <div class="doc-fee">$${d.fee} <small>/ consult</small></div>
+        <button class="btn btn-primary btn-sm magnetic" data-open-booking data-doctor="${d.name}">Consult</button>
+      </div>
+    </article>
+  `).join('');
+  lucide.createIcons();
+}
+renderDoctors();
+
+initPillTabs($('#docTabs'), filter => {
+  docGrid.style.opacity = '.3';
+  setTimeout(() => { renderDoctors(filter); docGrid.style.opacity = '1'; }, 170);
+});
+
+/* ============================================================
+   15 · KINETIC RIBBON (reverses on scroll direction)
+   ============================================================ */
+const tips = [
+  '💧 Drink water before coffee — hydration first',
+  '🌙 Consistent wake time beats consistent bedtime',
+  '🩸 Track 3 cycles before drawing conclusions',
+  '🧘 4-7-8 breathing calms the nervous system in 60s',
+  '🥬 Folate-rich greens matter most in trimester one',
+  '☀️ 10 minutes of morning light anchors your circadian rhythm',
+  '🫀 Strength training improves insulin sensitivity'
+];
+const quotes = [
+  '“The AI triaged my symptoms at 2AM and had a gynecologist on video in 15 minutes.”',
+  '“I finally feel heard, not rushed.”',
+  '“Postnatal support with a newborn was a lifesaver.”',
+  '“My skin routine finally works after 3 months.”',
+  '“The tracker changed how I understand my cycle.”',
+  '“My therapist actually listens.”'
+];
+
+const ribbonItem = (text, type) => {
+  if (type === 'quote') {
+    return `<div class="rib-item quote"><span class="stars">★★★★★</span> ${text}</div>`;
+  }
+  return `<div class="rib-item"><i style="background:${Math.random() > .5 ? '#FF4D79' : '#14B8A6'}"></i> ${text}</div>`;
+};
+
+const rowA = tips.map(t => ribbonItem(t, 'tip')).join('');
+const rowB = quotes.map(q => ribbonItem(q, 'quote')).join('');
+$('#ribA').innerHTML = rowA + rowA;
+$('#ribB').innerHTML = rowB + rowB;
+
+let ribOffsetA = 0, ribOffsetB = 0;
+let ribDir = 1;
+let lastScrollY = window.scrollY;
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (y > lastScrollY + 1) ribDir = 1;
+  else if (y < lastScrollY - 1) ribDir = -1;
+  lastScrollY = y;
+}, { passive: true });
+
+function ribbonLoop() {
+  requestAnimationFrame(ribbonLoop);
+  if (document.hidden) return;
+
+  const elA = $('#ribA');
+  const elB = $('#ribB');
+  if (!elA || !elB) return;
+
+  const wA = elA.scrollWidth / 2;
+  const wB = elB.scrollWidth / 2;
+
+  ribOffsetA -= 0.55 * ribDir;
+  ribOffsetB += 0.55 * ribDir;
+
+  if (ribOffsetA < -wA) ribOffsetA += wA;
+  if (ribOffsetA > 0) ribOffsetA -= wA;
+  if (ribOffsetB > 0) ribOffsetB -= wB;
+  if (ribOffsetB < -wB) ribOffsetB += wB;
+
+  elA.style.transform = `translateX(${ribOffsetA.toFixed(2)}px)`;
+  elB.style.transform = `translateX(${ribOffsetB.toFixed(2)}px)`;
+}
+
+if (!REDUCED) ribbonLoop();
+
+/* ============================================================
+   16 · CONTACT FORM
+   ============================================================ */
+$('#contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#cName').value.trim();
+  const email = $('#cEmail').value.trim();
+  if (!name || !email) { $('#cName').focus(); return; }
+  $('#formSuccess').classList.add('on');
+  setTimeout(() => {
+    $('#formSuccess').classList.remove('on');
+    $('#contactForm').reset();
+  }, 4200);
+});
+
+/* ============================================================
+   17 · SOS DRAWER
+   ============================================================ */
+const sosDrawer = $('#sosDrawer');
+function openSOS() { sosDrawer.classList.add('open'); closeMenu(); }
+function closeSOS() { sosDrawer.classList.remove('open'); }
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-open-sos]')) { e.preventDefault(); openSOS(); }
+});
+$('#sosClose').addEventListener('click', closeSOS);
+
+/* ============================================================
+   18 · BOOKING MODAL
+   ============================================================ */
+const bookingModal = $('#bookingModal');
+const state = { doctor: null, date: null, time: null, notes: '' };
+
+/* Doctor slots */
+const docSlotsEl = $('#docSlots');
+['Next available', 'Dr. Ananya Rao', 'Dr. Meera Kapoor', 'Dr. Sarah Lin'].forEach((name, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'slot' + (i === 0 ? ' sel' : '');
+  btn.dataset.doc = name;
+  btn.innerHTML = `${name.length > 15 ? name.slice(0, 14) + '…' : name}<small>${i === 0 ? 'Fastest' : 'Available'}</small>`;
+  docSlotsEl.appendChild(btn);
+  if (i === 0) state.doctor = name;
+});
+
+/* Time slots with "live" indicator */
+const timeSlotsEl = $('#timeSlots');
+['09:00', '10:30', '12:00', '14:30', '16:00', '17:30', '19:00', '20:30'].forEach((t, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'slot';
+  btn.dataset.time = t;
+  const live = i === 2 || i === 5;
+  btn.innerHTML = `${t}<small>${+t.slice(0, 2) < 12 ? 'AM' : 'PM'}</small>${live ? '<span class="live">● LIVE</span>' : ''}`;
+  timeSlotsEl.appendChild(btn);
+});
+
+function bindSlots(container, key) {
+  $$('.slot', container).forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.slot', container).forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      state[key] = key === 'doctor' ? btn.dataset.doc : btn.dataset.time;
+    });
+  });
+}
+bindSlots(docSlotsEl, 'doctor');
+bindSlots(timeSlotsEl, 'time');
+
+/* Date label */
+function todayLabel() {
+  const d = new Date();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `Today, ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+function goStep(n) {
+  $$('.pane').forEach(p => p.classList.toggle('on', +p.dataset.pane === n));
+  $$('.step-dot').forEach(d => d.classList.toggle('on', +d.dataset.dot <= n && n <= 3));
+  if (n === 3) {
+    $('#bookingSummary').innerHTML = `
+      <div><b>Doctor:</b> ${state.doctor || 'Next available specialist'}</div>
+      <div><b>Date:</b> ${todayLabel()}</div>
+      <div><b>Time:</b> ${state.time || 'Not selected'}</div>
+      <div><b>Notes:</b> ${state.notes || 'None provided'}</div>
+      <div style="margin-top:8px;color:var(--secondary);font-weight:700">Video consultation · Secure &amp; encrypted</div>
+    `;
+  }
+}
+
+function openBooking(doctorName) {
+  if (doctorName) {
+    state.doctor = doctorName;
+    $$('.slot', docSlotsEl).forEach(b => {
+      b.classList.toggle('sel', b.dataset.doc === doctorName);
+    });
+  }
+  state.time = null;
+  $$('.slot', timeSlotsEl).forEach(b => b.classList.remove('sel'));
+  goStep(1);
+  bookingModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  closeMenu();
+}
+
+function closeBooking() {
+  bookingModal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', e => {
+  const trigger = e.target.closest('[data-open-booking]');
+  if (trigger) { e.preventDefault(); openBooking(trigger.dataset.doctor); }
+});
+
+$('#modalClose').addEventListener('click', closeBooking);
+bookingModal.addEventListener('click', e => { if (e.target === bookingModal) closeBooking(); });
+
+$('#toStep2').addEventListener('click', () => {
+  if (!state.time) {
+    timeSlotsEl.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }],
+      { duration: 320, easing: 'ease-out' }
+    );
+    return;
+  }
+  goStep(2);
+});
+
+$('#backTo1').addEventListener('click', () => goStep(1));
+$('#toStep3').addEventListener('click', () => {
+  state.notes = $('#bookNotes').value.trim();
+  goStep(3);
+});
+$('#backTo2').addEventListener('click', () => goStep(2));
+$('#confirmBooking').addEventListener('click', () => {
+  goStep(4);
+  $$('.step-dot').forEach(d => d.classList.add('on'));
+});
+$('#doneBooking').addEventListener('click', closeBooking);
+
+/* ============================================================
+   19 · AI CHAT COMPANION
+   ============================================================ */
+const chatPanel = $('#chatPanel');
+const chatBody = $('#chatBody');
+const chatInput = $('#chatInput');
+const chatOrb = $('#chatOrb');
+const emergencyBanner = $('#emergencyBanner');
+const handoffBtn = $('#handoffBtn');
+
+const chatHistory = [];
+let handoffAvailable = false;
+
+const EMERGENCY = [
+  'chest pain', 'severe bleeding', 'heavy bleeding', 'suicid', 'self harm',
+  'unconscious', 'fainting', 'fainted', 'can\'t breathe', 'cannot breathe',
+  'breathless', 'severe pain', 'blood clot', 'stroke', 'seizure', 'passed out'
+];
+
+const KB = [
+  {
+    keys: ['symptom', 'check my symptoms', 'what do i have', 'pain', 'fever', 'cramp', 'headache', 'nausea'],
+    reply: `I can help you think through your symptoms. To give you a useful picture, tell me:
+      <ul>
+        <li>Where the discomfort is and how long it's lasted</li>
+        <li>Whether it's constant or comes and goes</li>
+        <li>Any fever, bleeding or unusual discharge</li>
+      </ul>
+      I'll suggest likely possibilities and next steps. Remember — I'm an assistant, not a diagnosis.`
+  },
+  {
+    keys: ['period', 'cycle', 'menstrua', 'track my cycle', 'late period', 'pms'],
+    reply: `Here are evidence-based cycle tips:
+      <ul>
+        <li>Track your cycle for 3 months — patterns beat single data points</li>
+        <li>Iron-rich foods (lentils, spinach) help during heavy flow days</li>
+        <li>Gentle movement like walking eases cramps more than bed rest</li>
+        <li>Cycles between 21–35 days are usually normal; consistently outside that is worth checking</li>
+      </ul>
+      Want me to hand this to a gynecologist for a personalised plan?`
+  },
+  {
+    keys: ['pregnan', 'prenatal', 'pregnancy nutrition', 'trimester'],
+    reply: `Pregnancy nutrition essentials:
+      <ul>
+        <li><b>Folate</b> (leafy greens, fortified grains) — critical in the first trimester</li>
+        <li><b>Iron</b> — needs rise significantly; pair with vitamin C for absorption</li>
+        <li><b>Calcium &amp; vitamin D</b> — for your bones and your baby's</li>
+        <li><b>Omega-3</b> — low-mercury fish 2× per week</li>
+        <li>Small, frequent meals help with nausea and reflux</li>
+      </ul>
+      Always confirm supplements with your obstetrician.`
+  },
+  {
+    keys: ['gynecolog', 'doctor near', 'find a doctor', 'book a gynecologist', 'specialist', 'book'],
+    reply: `I can connect you with a verified gynecologist right now. Our specialists are available 24/7 for video consults — typically starting at $35, with an average wait under 4 minutes.
+      <br><br>Tap <b>Book Now</b> and I'll pre-fill your notes so the doctor is ready before you join.`
+  },
+  {
+    keys: ['stress', 'sleep', 'anxiety', 'anxious', 'insomnia', 'tired', 'burnout', 'i feel stressed'],
+    reply: `For stress and sleep, small consistent habits beat big overhauls:
+      <ul>
+        <li><b>4-7-8 breathing</b> — inhale 4s, hold 7s, exhale 8s, repeat 4×</li>
+        <li><b>Consistent wake time</b> matters more than bedtime</li>
+        <li>No screens for 45 minutes before bed — try reading or stretching</li>
+        <li>Caffeine cutoff 8 hours before sleep</li>
+        <li>Write down worries before bed to "park" them</li>
+      </ul>
+      If this has lasted more than 2 weeks, a therapist can help far more than willpower.`
+  },
+  {
+    keys: ['skin', 'acne', 'hair fall', 'hair loss', 'derma', 'skin care advice'],
+    reply: `Skin and hair concerns in women are often hormonal at the root. Things worth tracking:
+      <ul>
+        <li>When breakouts appear relative to your cycle</li>
+        <li>New products, stress levels and sleep changes</li>
+        <li>Iron, ferritin, vitamin D and thyroid — common hair-fall drivers</li>
+      </ul>
+      A dermatologist can build a routine around your actual triggers in one 20-minute consult.`
+  },
+  {
+    keys: ['pcos', 'thyroid', 'hormone', 'hormonal'],
+    reply: `Hormonal conditions like PCOS and thyroid issues respond really well to early, structured care. Key levers:
+      <ul>
+        <li>Blood work: TSH, free T4, fasting insulin, androgens</li>
+        <li>Strength training 2–3× per week improves insulin sensitivity</li>
+        <li>Protein-forward meals reduce cravings and stabilise energy</li>
+        <li>Sleep under 7 hours worsens insulin resistance measurably</li>
+      </ul>
+      Our nutrition and gynecology teams work together on this — want a combined consult?`
+  }
+];
+
+/* --- message rendering --- */
+function addMessage(html, who, animate = true) {
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${who}`;
+  if (!animate) wrap.style.animation = 'none';
+  wrap.innerHTML = `
+    <div class="msg-av">${who === 'bot' ? 'AI' : 'You'}</div>
+    <div class="bubble">${html}</div>
+  `;
+  chatBody.appendChild(wrap);
+  chatBody.scrollTop = chatBody.scrollHeight;
+  return wrap;
+}
+
+function showThinking() {
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.id = 'thinkingEl';
+  el.innerHTML = `
+    <div class="msg-av">AI</div>
+    <div class="bubble">
+      <div class="thinking">
+        <div class="aur"><span></span><span></span><span></span></div>
+        <div class="dots"><i></i><i></i><i></i></div>
+      </div>
+    </div>`;
+  chatBody.appendChild(el);
+  chatBody.scrollTop = chatBody.scrollHeight;
+  return el;
+}
+
+function removeThinking() {
+  const el = $('#thinkingEl');
+  if (el) el.remove();
+}
+
+/* --- tokenizer for streaming HTML --- */
+function tokenize(html) {
+  const tokens = [];
+  const re = /<[^>]+>|[\s\S]/g;
+  let m;
+  while ((m = re.exec(html))) tokens.push(m[0]);
+  return tokens;
+}
+
+/* --- streaming reply --- */
+function streamReply(html, onDone) {
+  const tokens = tokenize(html);
+  const wrap = addMessage('', 'bot');
+  const bubble = $('.bubble', wrap);
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+
+  let i = 0;
+  const CHUNK = 2;
+  const DELAY = 16;
+
+  function step() {
+    if (i >= tokens.length) {
+      bubble.innerHTML = html;
+      if (onDone) onDone();
+      return;
+    }
+    i = Math.min(i + CHUNK, tokens.length);
+    bubble.innerHTML = tokens.slice(0, i).join('');
+    bubble.appendChild(cursor);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    setTimeout(step, DELAY);
+  }
+  step();
+}
+
+/* --- response logic --- */
+function botRespond(text) {
+  const t = text.toLowerCase();
+
+  if (EMERGENCY.some(k => t.includes(k))) {
+    emergencyBanner.classList.add('on');
+    return {
+      html: `⚠️ <b>This sounds urgent.</b> Please do not wait for a chat reply.<br><br>
+        Call your local emergency number immediately, or use the <b>Emergency SOS</b> bar at the bottom-left of this page.<br><br>
+        If you can, stay with someone until help arrives. I've flagged this conversation for priority doctor review.`,
+      emergency: true
+    };
+  }
+
+  for (const item of KB) {
+    if (item.keys.some(k => t.includes(k))) return { html: item.reply };
+  }
+
+  return {
+    html: `Thanks for sharing that. I can help with cycle health, symptoms, pregnancy nutrition, stress, sleep, skin and finding the right specialist.
+      <br><br>Try asking something specific — or tap a suggestion below. If you'd prefer a human, I can hand your summary straight to a doctor.`
+  };
+}
+
+/* --- send --- */
+function sendMessage(text) {
+  const trimmed = (text || '').trim();
+  if (!trimmed) return;
+
+  addMessage(trimmed, 'user');
+  chatHistory.push({ role: 'user', text: trimmed });
+  chatInput.value = '';
+
+  const thinking = showThinking();
+
+  setTimeout(() => {
+    removeThinking();
+    const res = botRespond(trimmed);
+    streamReply(res.html, () => {
+      chatHistory.push({ role: 'bot', text: res.html });
+      handoffAvailable = chatHistory.length >= 2;
+      if (handoffAvailable) handoffBtn.classList.add('on');
+    });
+    if (res.emergency) sosDrawer.classList.add('open');
+  }, 620 + Math.random() * 520);
+}
+
+/* --- welcome --- */
+function initChat() {
+  addMessage(`Hi there 👋 I'm <b>SheCares AI</b> — your real-time health companion.<br><br>
+    I can help you understand symptoms, plan your cycle, think through nutrition, and connect you with a verified specialist in minutes.
+    <br><br>What's on your mind today?`, 'bot', false);
+}
+initChat();
+
+/* --- open / close / expand --- */
+function openChat() {
+  chatPanel.classList.add('open');
+  setTimeout(() => chatInput.focus(), 440);
+}
+function closeChat() {
+  chatPanel.classList.remove('open');
+  chatPanel.classList.remove('full');
+  $('#chatExpand').innerHTML = '<i data-lucide="maximize-2"></i>';
+  lucide.createIcons();
+}
+
+chatOrb.addEventListener('click', () => {
+  chatPanel.classList.contains('open') ? closeChat() : openChat();
+});
+$('#chatClose').addEventListener('click', closeChat);
+
+$('#chatExpand').addEventListener('click', () => {
+  chatPanel.classList.toggle('full');
+  $('#chatExpand').innerHTML = `<i data-lucide="${chatPanel.classList.contains('full') ? 'minimize-2' : 'maximize-2'}"></i>`;
+  lucide.createIcons();
+});
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-open-chat]')) {
+    e.preventDefault();
+    openChat();
+    closeMenu();
+  }
+});
+
+/* --- quick chips --- */
+$$('#chatChips .chip').forEach(chip => {
+  chip.addEventListener('click', () => sendMessage(chip.textContent));
+});
+
+/* --- send / enter --- */
+$('#sendBtn').addEventListener('click', () => sendMessage(chatInput.value));
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(chatInput.value); }
+});
+
+/* --- voice input --- */
+const micBtn = $('#micBtn');
+let recognition = null;
+let recording = false;
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.addEventListener('result', e => {
+    const transcript = e.results[0][0].transcript;
+    chatInput.value = transcript;
+    sendMessage(transcript);
+  });
+  recognition.addEventListener('end', () => { recording = false; micBtn.classList.remove('rec'); });
+  recognition.addEventListener('error', () => { recording = false; micBtn.classList.remove('rec'); });
+
+  micBtn.addEventListener('click', () => {
+    if (recording) {
+      recognition.stop();
+      recording = false;
+      micBtn.classList.remove('rec');
+    } else {
+      try {
+        recognition.start();
+        recording = true;
+        micBtn.classList.add('rec');
+      } catch (err) { /* ignore */ }
+    }
+  });
+} else {
+  micBtn.addEventListener('click', () => {
+    micBtn.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }],
+      { duration: 300 }
+    );
+  });
+  micBtn.title = 'Voice input not supported in this browser';
+}
+
+/* --- handoff to doctor --- */
+handoffBtn.addEventListener('click', () => {
+  const userMsgs = chatHistory.filter(m => m.role === 'user').map(m => m.text);
+  const summary = userMsgs.length
+    ? `[SheCares AI Summary]\n${userMsgs.map(m => '• ' + m).join('\n')}`
+    : '[SheCares AI Summary] Patient requested a consultation.';
+  $('#bookNotes').value = summary;
+  state.notes = summary;
+  closeChat();
+  openBooking();
+  goStep(1);
+});
+
+/* ============================================================
+   20 · GSAP SCROLL-SCRUBBED STORYTELLING
+   ============================================================ */
+if (window.gsap && window.ScrollTrigger && !REDUCED) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Diagonal glide for section cards
+  gsap.utils.toArray('.b-card').forEach((card, i) => {
+    gsap.fromTo(card,
+      { y: 70, x: i % 2 ? 42 : -42, opacity: 0, rotateZ: i % 2 ? 1.1 : -1.1 },
+      {
+        y: 0, x: 0, opacity: 1, rotateZ: 0,
+        duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }
+      }
+    );
+  });
+
+  // Timeline items glide in
+  gsap.utils.toArray('.tl-item').forEach((item, i) => {
+    gsap.fromTo(item, { x: 44, opacity: 0 }, {
+      x: 0, opacity: 1, duration: .8, delay: i * .08, ease: 'power3.out',
+      scrollTrigger: { trigger: item, start: 'top 90%', toggleActions: 'play none none none' }
+    });
+  });
+}
+
+/* ============================================================
+   21 · ESCAPE TO CLOSE
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeBooking(); closeSOS(); closeChat(); }
+});
+
+/* ============================================================
+   22 · ICONS
+   ============================================================ */
+lucide.createIcons();
+window.addEventListener('load', () => lucide.createIcons());
+</script>
+</body>
+</html>
